@@ -168,7 +168,7 @@ If you want to disable the wording changes applied by Donation Platform for WooC
 == Changelog ==
 Active development of Donation Platform for WooCommerce: Fundraising & Donation Management is handled [on GitHub](https://github.com/wc-donation/wc-donation-platform/).
 
-= 1.5.1 =
+= 1.5.1 2026-11-08 =
 feat: add Style 7 (2 steps, no header)
 feat: add Style 8 (2 steps, banner header)
 fix: donation added to cart on page load
@@ -180,8 +180,6 @@ chore: js refactored
 chore: required PHP version is now 7.4
 tweak: set Radio/Button selection as default for variations
 tweak: donation upsell settings styling
-
-
 
 = 1.5.0 2026-10-13 =
 feat: add donation upsells with round-up and fixed + percentage checkout donation types

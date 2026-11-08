@@ -4,7 +4,7 @@
  * Plugin URI: https://www.wc-donation.com/
  * Description: Donation Platform for WooCommerce unlocks the power of WooCommerce for your online fundraising & crowdfunding.
  * Author: Jonas Höbenreich
- * Version: 1.5.0
+ * Version: 1.5.1
  * Author URI: https://www.jonh.eu/
  * Plugin URI: https://www.wc-donation.com/
  * GitHub Plugin URI: https://github.com/wc-donation/wc-donation-platform
@@ -14,7 +14,7 @@
  * Text Domain: wc-donation-platform
  * Domain Path: /languages
  * WC requires at least: 4.0.0
- * WC tested up to: 11.2.1
+ * WC tested up to: 11.2.2
  * Requires at least: 5.8
  */
 
