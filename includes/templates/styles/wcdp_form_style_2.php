@@ -7,8 +7,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+$multiple_in_cart = apply_filters( 'wcdp_multiple_in_cart', get_option( 'wcdp_multiple_in_cart', 'no' ) );
+
 // remove items from cart
-if ( ! WC()->cart->is_empty() && get_option( 'wcdp_multiple_in_cart', 'no' ) === 'no' ) {
+if ( ! WC()->cart->is_empty() && $multiple_in_cart === 'no' ) {
 	WC()->cart->empty_cart();
 }
 ?>
