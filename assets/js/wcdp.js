@@ -37,6 +37,155 @@
 		return document.querySelector( 'form.wcdp-choose-donation' );
 	}
 
+	const overlayStepState = new WeakMap();
+
+	function getOverlayStepRoot( form ) {
+		return (
+			form?.closest( '.wcdp' ) ||
+			form?.closest( '.wc-donation-platform' ) ||
+			null
+		);
+	}
+
+	function showOverlayStep( form, step ) {
+		const root = getOverlayStepRoot( form );
+		if ( ! root || ! step ) {
+			return false;
+		}
+
+		if ( step.parentElement !== root ) {
+			root.append( step );
+		}
+
+		const previousState = overlayStepState.get( root );
+		const childAttributes =
+			previousState?.childAttributes || new Map();
+		Array.from( root.children ).forEach( ( child ) => {
+			if ( ! childAttributes.has( child ) ) {
+				childAttributes.set( child, {
+					hidden: child.hidden,
+					ariaHidden: child.getAttribute( 'aria-hidden' ),
+				} );
+			}
+		} );
+		Array.from( root.children )
+			.forEach( ( overlayStep ) => {
+				if ( overlayStep === step ) {
+					overlayStep.hidden = false;
+					overlayStep.setAttribute( 'aria-hidden', 'false' );
+				} else if (
+					overlayStep.classList.contains( 'wcdp-overlay-step' )
+				) {
+					overlayStep.hidden = true;
+					overlayStep.setAttribute( 'aria-hidden', 'true' );
+				} else {
+					overlayStep.setAttribute( 'aria-hidden', 'true' );
+				}
+			} );
+
+		root.classList.add( 'wcdp-show-overlay-step' );
+		overlayStepState.set( root, {
+			step,
+			childAttributes,
+			focusedElement:
+				previousState?.focusedElement || document.activeElement,
+		} );
+
+		const focusTarget =
+			step.querySelector(
+				'input:not([type="hidden"]), button, a[href], [tabindex]:not([tabindex="-1"])'
+			) || step;
+		if ( focusTarget === step && ! step.hasAttribute( 'tabindex' ) ) {
+			step.tabIndex = -1;
+		}
+		focusTarget.focus( { preventScroll: true } );
+		document.dispatchEvent(
+			new CustomEvent( 'wcdp_overlay_step_shown', {
+				detail: { form, step },
+			} )
+		);
+		return true;
+	}
+
+	function hideOverlayStep( form, step, restoreFocus = true ) {
+		const root = getOverlayStepRoot( form );
+		const state = root ? overlayStepState.get( root ) : null;
+		if ( ! root || ! state || ( step && state.step !== step ) ) {
+			return false;
+		}
+
+		state.childAttributes.forEach( ( attributes, child ) => {
+			child.hidden = attributes.hidden;
+			if ( attributes.ariaHidden === null ) {
+				child.removeAttribute( 'aria-hidden' );
+			} else {
+				child.setAttribute( 'aria-hidden', attributes.ariaHidden );
+			}
+		} );
+		root.classList.remove( 'wcdp-show-overlay-step' );
+		overlayStepState.delete( root );
+		if ( restoreFocus && state.focusedElement?.isConnected ) {
+			state.focusedElement.focus( { preventScroll: true } );
+		}
+		document.dispatchEvent(
+			new CustomEvent( 'wcdp_overlay_step_hidden', {
+				detail: { form, step: state.step },
+			} )
+		);
+		return true;
+	}
+
+	function requestPopupClose( overlay, trigger ) {
+		const beforeClose = new CustomEvent( 'wcdp_before_popup_close', {
+			cancelable: true,
+			detail: {
+				form: overlay?.querySelector( 'form.wcdp-choose-donation' ),
+				overlay,
+				trigger,
+			},
+		} );
+		if ( ! document.dispatchEvent( beforeClose ) ) {
+			return false;
+		}
+
+		const form = beforeClose.detail.form;
+		if ( form ) {
+			hideOverlayStep( form, null, false );
+		}
+		closePopupForm( overlay );
+		return true;
+	}
+
+	window.WCDPOverlaySteps = Object.freeze( {
+		show: showOverlayStep,
+		hide: hideOverlayStep,
+		submitStep: ( form, step ) => {
+			if ( ! form || ! checkFormValidity( form, true ) ) {
+				return false;
+			}
+			currentFormData = serializeForm( form );
+			submitDonationForm( step, form );
+			return true;
+		},
+		closePopup: ( context ) => {
+			const overlay =
+				context?.closest?.( '.wcdp-overlay' ) ||
+				( context?.matches?.( '.wcdp-overlay' ) ? context : null ) ||
+				document.querySelector( '.wcdp-overlay' );
+			if ( overlay ) {
+				const form = context?.matches?.(
+					'form.wcdp-choose-donation'
+				)
+					? context
+					: overlay.querySelector( 'form.wcdp-choose-donation' );
+				if ( form ) {
+					hideOverlayStep( form, null, false );
+				}
+				closePopupForm( overlay );
+			}
+		},
+	} );
+
 	function getAmountValidationMessage( amountInput ) {
 		const minValue = Number( amountInput.min );
 		const hasValidMin = Number.isFinite( minValue ) && minValue > 0;
@@ -193,9 +342,11 @@
 								}
 							} );
 
+						hideOverlayStep( formElement, null, false );
 						jumpToStep( step );
 						break;
 					default:
+						hideOverlayStep( formElement, null, false );
 						handleFormSubmitError(
 							payload.message,
 							payload.reload,
@@ -207,6 +358,7 @@
 				if ( spinner ) {
 					spinner.style.display = 'none';
 				}
+				hideOverlayStep( formElement, null, false );
 				console.error( 'Donation form submission error:', error );
 				handleFormSubmitError(
 					__(
@@ -425,9 +577,9 @@
 			currentFormData = serialized;
 			setTimeout( () => {
 				time--;
-				if ( time === 0 ) {
+				if ( time === 0 && checkFormValidity( formElement, false ) ) {
 					submitDonationForm( undefined, formElement, {
-						showValidationMessage: true,
+						showValidationMessage: false,
 					} );
 				}
 			}, 1300 );
@@ -485,7 +637,7 @@
 			'.wcdp-form .wcdp-button[data-step], .wcdp-step[data-step]'
 		)
 		.forEach( ( button ) => {
-			button.addEventListener( 'click', () => {
+			button.addEventListener( 'click', ( event ) => {
 				const clickedStep = Number.parseInt(
 					button.getAttribute( 'data-step' ),
 					10
@@ -501,6 +653,7 @@
 				}
 
 				if ( currentStep === 1 ) {
+					event.preventDefault();
 					const donationForm = getDonationForm( button );
 					if ( ! checkFormValidity( donationForm, true ) ) {
 						return;
@@ -698,7 +851,10 @@
 			event.key === 'Escape' &&
 			event.target instanceof HTMLInputElement
 		) {
-			closePopupForm();
+			const overlay = event.target.closest( '.wcdp-overlay' );
+			if ( overlay ) {
+				requestPopupClose( overlay, 'escape' );
+			}
 		}
 	} );
 
@@ -706,42 +862,20 @@
 	document.querySelectorAll( '.wcdp-modal-close' ).forEach( ( button ) => {
 		button.addEventListener( 'click', ( event ) => {
 			const overlay = event.currentTarget.closest( '.wcdp-overlay' );
-			const reminder = overlay?.querySelector(
-				'.wcdpp-donation-reminder'
-			);
-			if ( reminder && ! reminder.hidden ) {
-				toggleReminder( overlay );
-				closePopupForm();
-				return;
-			}
-			if ( reminder ) {
+			if ( overlay && ! requestPopupClose( overlay, 'button' ) ) {
 				event.preventDefault();
-				toggleReminder( overlay );
-				return;
 			}
-			closePopupForm();
 		} );
 	} );
 
-	function toggleReminder( overlay ) {
-		const popup = overlay.querySelector( '.wcdp-popup' );
-		const reminder = overlay.querySelector( '.wcdpp-donation-reminder' );
-		if ( ! popup || ! reminder ) {
-			return;
-		}
-		const isReminderVisible = ! reminder.hidden;
-
-		popup.classList.toggle( 'wcdpp-show-reminder', ! isReminderVisible );
-		reminder.hidden = isReminderVisible;
-		popup.setAttribute( 'aria-hidden', String( isReminderVisible ) );
-		reminder.setAttribute( 'aria-hidden', String( ! isReminderVisible ) );
-	}
-
 	let wcdpOpen = false;
 	//Close modal function
-	function closePopupForm() {
+	function closePopupForm( context ) {
 		if ( wcdpOpen ) {
-			const overlay = document.querySelector( '.wcdp-overlay' );
+			const overlay =
+				context?.closest?.( '.wcdp-overlay' ) ||
+				( context?.matches?.( '.wcdp-overlay' ) ? context : null ) ||
+				document.querySelector( '.wcdp-overlay' );
 			if ( overlay ) {
 				overlay.style.display = 'none';
 			}
@@ -948,6 +1082,7 @@
 		const forms = document.querySelectorAll( 'form.wcdp-choose-donation' );
 		forms.forEach( ( form ) => {
 			let variationSyncQueued = false;
+			let variationSyncInProgress = false;
 			const scheduleVariationSync = () => {
 				if ( variationSyncQueued ) {
 					return;
@@ -955,12 +1090,25 @@
 				variationSyncQueued = true;
 				requestAnimationFrame( () => {
 					variationSyncQueued = false;
-					syncVariationButtons( form );
+					variationSyncInProgress = true;
+					try {
+						syncVariationButtons( form );
+					} finally {
+						variationSyncInProgress = false;
+					}
 				} );
 			};
 
 			const onFormChange = () => {
-				syncSelection( form );
+				if ( variationSyncInProgress ) {
+					return;
+				}
+				variationSyncInProgress = true;
+				try {
+					syncSelection( form );
+				} finally {
+					variationSyncInProgress = false;
+				}
 				scheduleVariationSync();
 				if (
 					form.dataset.style === '2' ||
@@ -1006,7 +1154,12 @@
 
 			setupAmountInputSync( form );
 
-			syncSelection( form );
+			variationSyncInProgress = true;
+			try {
+				syncSelection( form );
+			} finally {
+				variationSyncInProgress = false;
+			}
 		} );
 	}
 	setupDonationFormListeners();

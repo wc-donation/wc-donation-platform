@@ -200,6 +200,18 @@ main#main .wcdp-form {
     margin: 0;
 }
 
+.wcdp-show-overlay-step > .wcdp-form {
+    display: none;
+}
+
+.wcdp-form.wcdp-show-overlay-step > :not(.wcdp-overlay-step) {
+    display: none;
+}
+
+.wcdp-overlay-step[hidden] {
+    display: none !important;
+}
+
 .wcdp-header {
     height: calc(4em + 20px);
     overflow: hidden;

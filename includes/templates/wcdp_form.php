@@ -44,6 +44,7 @@ if ( $value['popup'] ) :
 
 			<div class="wc-donation-platform woocommerce wcdp-form <?php echo esc_attr( $theme_classes . ' ' . $value['className'] ); ?>"
 				id="wcdp" style="visibility:hidden" data-formid="<?php echo $form_id; ?>">
+				<?php do_action( 'wcdp_overlay_steps', $product_id, $context, (bool) $value['popup'] ); ?>
 				<div class="lds-ellipsis wcdp-loader">
 					<div></div>
 					<div></div>

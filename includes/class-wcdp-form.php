@@ -684,6 +684,18 @@ class WCDP_Form
 			return $response;
 		}
 
+		$request_validation = apply_filters('wcdp_validate_donation_request', true, $product_id);
+		if (is_wp_error($request_validation)) {
+			$response['message'] = esc_html($request_validation->get_error_message());
+			$response['reload'] = false;
+			return $response;
+		}
+		if (false === $request_validation) {
+			$response['message'] = esc_html__('The donation details are invalid. Please check the form and try again.', 'wc-donation-platform');
+			$response['reload'] = false;
+			return $response;
+		}
+
 		$this->maybe_empty_cart($product_id, $product_choices);
 		$cart_item_data = array('wcdp_donation_amount' => $wcdp_donation_amount);
 		if (!empty($_REQUEST['wcdp_source'])) {
@@ -786,7 +798,13 @@ class WCDP_Form
 	private function maybe_empty_cart(int $product_id, array $product_choices)
 	{
 		if (!WC()->cart->is_empty()) {
-			if (get_option('wcdp_multiple_in_cart', 'no') === 'yes') {
+			$multiple_in_cart = apply_filters(
+				'wcdp_multiple_in_cart',
+				get_option('wcdp_multiple_in_cart', 'no'),
+				$product_id,
+				$product_choices
+			);
+			if ($multiple_in_cart === 'yes') {
 				$cart_contents = WC()->cart->get_cart_contents();
 				foreach ($cart_contents as $cart_content) {
 					if ($cart_content['product_id'] == $product_id || in_array($cart_content['product_id'], $product_choices)) {
@@ -855,5 +873,3 @@ class WCDP_Form
 		}
 	}
 }
-
-
