@@ -670,9 +670,18 @@ class WCDP_Form
 		$variation = array();
 		if (isset($_REQUEST['variation_id'])) {
 			$variation_id = absint($_REQUEST['variation_id']);
-			foreach ($_REQUEST as $key => $value) {
-				if (str_starts_with($key, 'attribute_') && $key !== 'attribute_wcdp_donation_amount') {
-					$variation[sanitize_text_field($key)] = sanitize_text_field($value);
+			$variation_product = wc_get_product($product_id);
+			if ($variation_id > 0 && is_a($variation_product, 'WC_Product_Variable')) {
+				$variation_attribute_keys = array();
+				foreach ($variation_product->get_attributes() as $attribute) {
+					if (!empty($attribute['is_variation'])) {
+						$variation_attribute_keys['attribute_' . sanitize_title($attribute['name'])] = true;
+					}
+				}
+				foreach ($_REQUEST as $key => $value) {
+					if (isset($variation_attribute_keys[$key]) && is_scalar($value)) {
+						$variation[sanitize_text_field($key)] = sanitize_text_field($value);
+					}
 				}
 			}
 		}
@@ -772,13 +781,20 @@ class WCDP_Form
 	/**
 	 * Sanitize a tracking source used by forms, carts, orders and reporting shortcodes.
 	 *
+	 * Sources are plain tracking keys, so only lowercase letters, digits, dashes
+	 * and underscores are kept. This prevents stored markup from reaching order
+	 * item meta, which WooCommerce renders with wp_kses_post().
+	 *
 	 * @param mixed $source Raw source value.
 	 * @return string
 	 */
 	public static function sanitize_source($source): string
 	{
-		$source = sanitize_text_field((string) $source);
-		$source = trim($source);
+		if (!is_scalar($source)) {
+			return '';
+		}
+
+		$source = sanitize_key((string) $source);
 
 		if ($source === '') {
 			return '';

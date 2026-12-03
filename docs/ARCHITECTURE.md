@@ -82,3 +82,4 @@ display lifecycle.
   simple donation and a recurring/subscription product when applicable.
 - Review [`README.md`](../README.md) and the existing public documentation
   before changing user-facing behavior.
+- Security is very important for the plugin author: make sure to code securely and always sanitize data properly.
