@@ -98,6 +98,10 @@ class WCDP_Form
 		);
 
 		$value['source'] = self::sanitize_source($value['source']);
+		// Allow links to carry a tracking source via URL.
+		if ('' === $value['source'] && !empty($_GET['wcdp_source'])) {
+			$value['source'] = self::sanitize_source(wp_unslash($_GET['wcdp_source']));
+		}
 		$value['theme'] = absint($value['theme']);
 		if (!in_array($value['theme'], array(1, 2), true) || !function_exists('wcdpp_is_active') || !wcdpp_is_active()) {
 			$value['theme'] = 1;
