@@ -22,6 +22,7 @@
 		"@wordpress/server-side-render": "^6.33.0"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "^37.3.0"
+		"@wordpress/scripts": "^37.3.0",
+		"terser": "5.51.4"
 	}
 }

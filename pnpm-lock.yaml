@@ -24,6 +24,9 @@ importers:
       '@wordpress/scripts':
         specifier: ^37.3.0
         version: 37.3.0(@playwright/test@1.63.0)(@types/eslint@9.6.1)(@types/node@26.6.12)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@wordpress/theme@5.1.0(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(jest@30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0))(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(type-fest@5.10.0)(typescript@5.3.3)(yauzl@2.10.0)
+      terser:
+        specifier: 5.51.4
+        version: 5.51.4
 
 packages:
 
