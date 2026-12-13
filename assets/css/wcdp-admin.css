@@ -1,0 +1,43 @@
+.wcdp-settings-layout {
+	display: flex;
+	align-items: flex-start;
+	gap: 24px;
+	margin: 20px 0;
+}
+
+.wcdp-settings-navigation {
+	flex: 0 0 220px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0 !important;
+}
+
+.wcdp-settings-navigation__link {
+	display: block;
+	padding: 10px 12px;
+	border-left: 3px solid transparent;
+	text-decoration: none;
+}
+
+.wcdp-settings-navigation__link.is-active {
+	border-left-color: #2271b1;
+	background: #fff;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+	font-weight: 600;
+}
+
+.wcdp-settings-content {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+@media screen and (max-width: 782px) {
+	.wcdp-settings-layout {
+		display: block;
+	}
+
+	.wcdp-settings-navigation {
+		margin-bottom: 20px;
+	}
+}

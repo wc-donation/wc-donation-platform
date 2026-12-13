@@ -200,6 +200,11 @@ class WCDP_Donation_Upsells {
 	 * @return void
 	 */
 	public function save_settings(): void {
+		$current_section = ! empty( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : 'general';
+		if ( 'donation-upsells' !== $current_section ) {
+			return;
+		}
+
 		$values = array();
 
 		foreach ( self::get_supported_types() as $type_id => $type ) {

@@ -24,6 +24,11 @@ Core classes are intentionally small, hook-driven services:
   frontend, cart, checkout, account, and order behavior for donations.
 - [`class-wcdp-general-settings.php`](../includes/class-wcdp-general-settings.php)
   owns the WooCommerce settings tab and base settings sections.
+- [`class-wcdp-settings-navigation.php`](../includes/class-wcdp-settings-navigation.php)
+  is the shared vertical settings navigation. It owns the tab registry,
+  renders the navigation and layout wrapper, resolves the active section from
+  the `section` query arg, and enqueues `assets/css/wcdp-admin.css`. Add-ons
+  register their own tabs through `WCDP_Settings_Navigation::instance()->register_tab()`.
 - `class-wcdp-fee-recovery.php` and `class-wcdp-donation-upsells.php` add
   optional cart fees and checkout upsells.
 - `class-wcdp-progress.php` and `class-wcdp_leaderboard.php` provide reporting

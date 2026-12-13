@@ -12,6 +12,7 @@ define('WCDP_VERSION', 'test');
 require_once __DIR__ . '/wp-stubs.php';
 require_once __DIR__ . '/TestCase.php';
 
+require_once WCDP_DIR . 'includes/class-wcdp-settings-navigation.php';
 require_once WCDP_DIR . 'includes/class-wcdp-form.php';
 require_once WCDP_DIR . 'includes/class-wcdp-hooks.php';
 require_once WCDP_DIR . 'includes/class-wcdp-progress.php';

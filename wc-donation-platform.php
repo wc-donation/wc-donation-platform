@@ -115,6 +115,9 @@ if (!class_exists('WCDP')) {
             //Adapt products to be donable
             include_once WCDP_DIR . 'includes/class-wcdp-product-settings.php';
 
+            //Shared vertical settings navigation
+            include_once WCDP_DIR . 'includes/class-wcdp-settings-navigation.php';
+
             //WooCommerce settings tab
             include_once WCDP_DIR . 'includes/class-wcdp-general-settings.php';
 

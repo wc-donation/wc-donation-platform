@@ -57,6 +57,10 @@ function wcdp_test_reset(): void {
 	$_COOKIE = array();
 
 	$GLOBALS['wcdp_test_wc'] = new WCDP_Test_WC();
+
+	if (class_exists('WCDP_Settings_Navigation', false)) {
+		WCDP_Settings_Navigation::reset();
+	}
 }
 
 /**

@@ -12,6 +12,8 @@ class WCDP_General_Settings
 	 */
 	public function __construct()
 	{
+		$this->register_settings_tabs();
+
 		add_filter('woocommerce_settings_tabs_array', array($this, 'add_settings_tab'), 50);
 		add_action('woocommerce_settings_tabs_wc-donation-platform', array($this, 'settings_tab'));
 		add_action('woocommerce_update_options_wc-donation-platform', array($this, 'update_settings'));
@@ -50,50 +52,30 @@ class WCDP_General_Settings
 	}
 
 	/**
+	 * Register the base settings tabs with the shared navigation.
+	 *
+	 * @return void
+	 */
+	private function register_settings_tabs(): void
+	{
+		$navigation = WCDP_Settings_Navigation::instance();
+		$navigation->register_tab('general', __('General', 'wc-donation-platform'), array($this, 'get_general_settings'));
+		$navigation->register_tab('fee-recovery', __('Fee Recovery', 'wc-donation-platform'), array($this, 'get_fee_recovery_settings'));
+		$navigation->register_tab('donation-upsells', __('Donation Upsells', 'wc-donation-platform'), array($this, 'get_donation_upsells_settings'));
+		$navigation->register_tab('leaderboard', __('Leaderboard', 'wc-donation-platform'), array($this, 'get_leaderboard_settings'));
+		$navigation->register_tab('design', __('Design', 'wc-donation-platform'), array($this, 'get_design_settings'));
+	}
+
+	/**
 	 * Get sections for the settings tab.
 	 *
 	 * @return array
 	 */
 	public function get_sections(): array
 	{
-		$sections = array(
-			'general' => __('General', 'wc-donation-platform'),
-		);
-
+		$sections = WCDP_Settings_Navigation::instance()->get_sections();
 		$sections = apply_filters('wcdp_settings_sections', $sections);
 		return apply_filters('woocommerce_get_sections_wc-donation-platform', $sections);
-	}
-
-	/**
-	 * Output sections navigation if multiple sections exist.
-	 *
-	 * @return void
-	 */
-	public function output_sections()
-	{
-		$sections = $this->get_sections();
-		if (empty($sections) || count($sections) <= 1) {
-			return;
-		}
-
-		$current_section = !empty($_GET['section']) ? sanitize_key(wp_unslash($_GET['section'])) : 'general';
-
-		echo '<ul class="subsubsub">';
-		$section_links = array();
-		foreach ($sections as $section_id => $section_label) {
-			$url = add_query_arg(
-				array(
-					'page' => 'wc-settings',
-					'tab' => 'wc-donation-platform',
-					'section' => $section_id,
-				),
-				admin_url('admin.php')
-			);
-			$class = $current_section === $section_id ? 'current' : '';
-			$section_links[] = '<li><a class="' . esc_attr($class) . '" href="' . esc_url($url) . '">' . esc_html($section_label) . '</a></li>';
-		}
-		echo implode(' | ', $section_links);
-		echo '</ul><br class="clear">';
 	}
 
 	/**
@@ -104,14 +86,17 @@ class WCDP_General_Settings
 	 */
 	public function settings_tab()
 	{
-		$this->output_sections();
-		$current_section = !empty($_GET['section']) ? sanitize_key(wp_unslash($_GET['section'])) : 'general';
+		$navigation = WCDP_Settings_Navigation::instance();
+		$current_section = $navigation->get_current_tab();
+
+		$navigation->render($current_section);
 		do_action('wcdp_before_settings_fields', $current_section);
 		$settings = $this->get_settings($current_section);
 		if (!empty($settings)) {
 			woocommerce_admin_fields($settings);
 		}
 		do_action('wcdp_after_settings_fields', $current_section);
+		$navigation->close();
 		do_action('wcdp_settings_tab_' . $current_section);
 	}
 
@@ -124,18 +109,34 @@ class WCDP_General_Settings
 	public function get_settings(string $current_section = ''): array
 	{
 		if ('' === $current_section) {
-			$current_section = !empty($_GET['section']) ? sanitize_key(wp_unslash($_GET['section'])) : 'general';
+			$current_section = WCDP_Settings_Navigation::instance()->get_current_tab();
 		}
 
-		if ('general' !== $current_section) {
-			$settings = array();
-			$settings = apply_filters('wcdp-' . $current_section . '-settings', $settings);
-			$settings = apply_filters('wcdp_get_settings_' . $current_section, $settings);
-			return apply_filters('wcdp_section_settings', $settings, $current_section);
+		$current_section = sanitize_key($current_section);
+		$settings = WCDP_Settings_Navigation::instance()->get_tab_settings($current_section);
+
+		$settings = apply_filters('wcdp-' . $current_section . '-settings', $settings);
+		$settings = apply_filters('wcdp_get_settings_' . $current_section, $settings);
+		$settings = apply_filters('wcdp_section_settings', $settings, $current_section);
+
+		if ('general' === $current_section) {
+			$settings = apply_filters('wcdp-general-settings', $settings);
 		}
 
+		return $settings;
+	}
+
+	/**
+	 * General tab settings.
+	 *
+	 * @param array $settings Existing settings.
+	 * @return array
+	 */
+	public function get_general_settings(array $settings = array()): array
+	{
 		$decimals = pow(10, wc_get_price_decimals() * (-1));
-		$settings = array(
+
+		$general_settings = array(
 			array(
 				'title' => __('General Options', 'wc-donation-platform'),
 				'type' => 'title',
@@ -205,32 +206,6 @@ class WCDP_General_Settings
 				'type' => 'checkbox',
 			),
 			array(
-				'title' => __('Fee Recovery', 'wc-donation-platform'),
-				'desc' => __('Ask donors to cover transaction fees.', 'wc-donation-platform'),
-				'id' => 'wcdp_fee_recovery',
-				'default' => 'no',
-				'type' => 'checkbox',
-			),
-			array(
-				'type' => 'wcdp_fee_recovery',
-				'step' => $decimals,
-			),
-			array(
-				'id' => 'wcdp_fee_recovery_values',
-			),
-			array(
-				'title' => __('Activate donation upsells', 'wc-donation-platform'),
-				'desc' => __('Ask customers on checkout if they want to add an optional donation to their order.', 'wc-donation-platform'),
-				'id' => 'wcdp_donation_upsells',
-				'default' => 'no',
-				'type' => 'checkbox',
-				'desc_tip' => __('Donation upsells work with regular webshop carts and add the selected donation as a WooCommerce fee.', 'wc-donation-platform'),
-			),
-			array(
-				'type' => 'wcdp_donation_upsells',
-				'step' => $decimals,
-			),
-			array(
 				'title' => __('Enable compatibility mode', 'wc-donation-platform'),
 				'desc' => __('Disable wording changes to run donation platform and webshop simultaneously', 'wc-donation-platform'),
 				'id' => 'wcdp_compatibility_mode',
@@ -252,6 +227,110 @@ class WCDP_General_Settings
 				'type' => 'sectionend',
 				'id' => 'wcdp_section_general',
 			),
+			array(
+				'title' => __('Support', 'wc-donation-platform'),
+				// translators: %1$s & %3$s: opening links, %2$s & %4$s closing links
+				'desc' => sprintf(esc_html__('Having issues? First, %1$scheck the documentation%2$s. If that doesn’t solve your problem, feel free to %3$sopen an issue on WordPress.org%4$s!', 'wc-donation-platform'), '<a href="https://www.wc-donation.com/documentation/" target="_blank">', '</a>', '<a href="https://wordpress.org/support/plugin/wc-donation-platform/#new-topic-0" target="_blank">', '</a>')
+					. '<br><br><a href="https://wordpress.org/support/plugin/wc-donation-platform/reviews/#new-post" target="_blank">'
+					. esc_html__('If you like Donation Platform for WooCommerce and want to support the further growth and development of the plugin, please consider a 5-star rating on wordpress.org.', 'wc-donation-platform')
+					. '</a>',
+				'type' => 'title',
+				'id' => 'wcdp_settings_support',
+			),
+			array(
+				'type' => 'sectionend',
+				'id' => 'wcdp_settings_support',
+			),
+		);
+
+		return array_merge($settings, $general_settings);
+	}
+
+	/**
+	 * Fee Recovery tab settings.
+	 *
+	 * @param array $settings Existing settings.
+	 * @return array
+	 */
+	public function get_fee_recovery_settings(array $settings = array()): array
+	{
+		$decimals = pow(10, wc_get_price_decimals() * (-1));
+
+		$fee_recovery_settings = array(
+			array(
+				'title' => __('Fee Recovery Options', 'wc-donation-platform'),
+				'type' => 'title',
+				'id' => 'wcdp_section_fee_recovery',
+			),
+			array(
+				'title' => __('Fee Recovery', 'wc-donation-platform'),
+				'desc' => __('Ask donors to cover transaction fees.', 'wc-donation-platform'),
+				'id' => 'wcdp_fee_recovery',
+				'default' => 'no',
+				'type' => 'checkbox',
+			),
+			array(
+				'type' => 'wcdp_fee_recovery',
+				'step' => $decimals,
+			),
+			array(
+				'id' => 'wcdp_fee_recovery_values',
+			),
+			array(
+				'type' => 'sectionend',
+				'id' => 'wcdp_section_fee_recovery',
+			),
+		);
+
+		return array_merge($settings, $fee_recovery_settings);
+	}
+
+	/**
+	 * Donation Upsells tab settings.
+	 *
+	 * @param array $settings Existing settings.
+	 * @return array
+	 */
+	public function get_donation_upsells_settings(array $settings = array()): array
+	{
+		$decimals = pow(10, wc_get_price_decimals() * (-1));
+
+		$donation_upsells_settings = array(
+			array(
+				'title' => __('Donation Upsells Options', 'wc-donation-platform'),
+				'type' => 'title',
+				'id' => 'wcdp_section_donation_upsells',
+			),
+			array(
+				'title' => __('Activate donation upsells', 'wc-donation-platform'),
+				'desc' => __('Ask customers on checkout if they want to add an optional donation to their order.', 'wc-donation-platform'),
+				'id' => 'wcdp_donation_upsells',
+				'default' => 'no',
+				'type' => 'checkbox',
+				'desc_tip' => __('Donation upsells work with regular webshop carts and add the selected donation as a WooCommerce fee.', 'wc-donation-platform'),
+			),
+			array(
+				'type' => 'wcdp_donation_upsells',
+				'step' => $decimals,
+			),
+			array(
+				'type' => 'sectionend',
+				'id' => 'wcdp_section_donation_upsells',
+			),
+		);
+
+		return array_merge($settings, $donation_upsells_settings);
+	}
+
+	/**
+	 * Leaderboard tab settings.
+	 *
+	 * @param array $settings Existing settings.
+	 * @return array
+	 */
+	public function get_leaderboard_settings(array $settings = array()): array
+	{
+		$leaderboard_settings = array(
 			array(
 				'name' => __('Leaderboard Options', 'wc-donation-platform'),
 				'type' => 'title',
@@ -338,6 +417,20 @@ class WCDP_General_Settings
 				'type' => 'sectionend',
 				'id' => 'wcdp_section_leaderboard',
 			),
+		);
+
+		return array_merge($settings, $leaderboard_settings);
+	}
+
+	/**
+	 * Design tab settings.
+	 *
+	 * @param array $settings Existing settings.
+	 * @return array
+	 */
+	public function get_design_settings(array $settings = array()): array
+	{
+		$design_settings = array(
 			array(
 				'title' => __('Design Options', 'wc-donation-platform'),
 				'type' => 'title',
@@ -383,23 +476,9 @@ class WCDP_General_Settings
 				'type' => 'sectionend',
 				'id' => 'wcdp_section_design',
 			),
-			array(
-				'title' => __('Support', 'wc-donation-platform'),
-				// translators: %1$s & %3$s: opening links, %2$s & %4$s closing links
-				'desc' => sprintf(esc_html__('Having issues? First, %1$scheck the documentation%2$s. If that doesn’t solve your problem, feel free to %3$sopen an issue on WordPress.org%4$s!', 'wc-donation-platform'), '<a href="https://www.wc-donation.com/documentation/" target="_blank">', '</a>', '<a href="https://wordpress.org/support/plugin/wc-donation-platform/#new-topic-0" target="_blank">', '</a>')
-					. '<br><br><a href="https://wordpress.org/support/plugin/wc-donation-platform/reviews/#new-post" target="_blank">'
-					. esc_html__('If you like Donation Platform for WooCommerce and want to support the further growth and development of the plugin, please consider a 5-star rating on wordpress.org.', 'wc-donation-platform')
-					. '</a>',
-				'type' => 'title',
-				'id' => 'wcdp_settings_support',
-			),
-			array(
-				'type' => 'sectionend',
-				'id' => 'wcdp_settings_support',
-			),
 		);
 
-		return apply_filters('wcdp-general-settings', $settings);
+		return array_merge($settings, $design_settings);
 	}
 
 	public static function clear_cached_data()
@@ -417,9 +496,9 @@ class WCDP_General_Settings
 	 */
 	public function update_settings()
 	{
-		$current_section = !empty($_GET['section']) ? sanitize_key(wp_unslash($_GET['section'])) : 'general';
+		$current_section = WCDP_Settings_Navigation::instance()->get_current_tab();
 
-		if ('general' === $current_section) {
+		if ('fee-recovery' === $current_section) {
 			$wcdp_fee_recovery_values = array();
 			$available_payment_methods = WC()->payment_gateways->get_available_payment_gateways();
 			foreach ($available_payment_methods as $method) {
