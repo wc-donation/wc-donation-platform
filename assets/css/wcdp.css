@@ -477,13 +477,17 @@ form[name="checkout"] .wcdp-tab div:first-child {
     left: calc(50% - 36px);
 }
 
-.wcdp-style-6-back-wrap {
+.wcdp-style-6-back-wrap,
+.wcdp-overlay-step-back-wrap {
     margin: 0 0 12px;
 }
 
 .wcdp-style-6-back,
 .wcdp-style-6-back:focus,
-.wcdp-style-6-back:hover {
+.wcdp-style-6-back:hover,
+.wcdp-overlay-step-back,
+.wcdp-overlay-step-back:focus,
+.wcdp-overlay-step-back:hover {
     display: inline-flex;
     align-items: center;
     justify-content: left;
@@ -493,15 +497,18 @@ form[name="checkout"] .wcdp-tab div:first-child {
     background: transparent;
     padding: 0;
     cursor: pointer;
+    color: inherit;
 }
 
-.wcdp-style-6-back-icon {
+.wcdp-style-6-back-icon,
+.wcdp-overlay-step-back-icon {
     width: 20px;
     height: 20px;
 }
 
-.wcdp-style-6-back:focus-visible {
-    outline: 2px solid var(--wcdp-main-2);
+.wcdp-style-6-back:focus-visible,
+.wcdp-overlay-step-back:focus-visible {
+    outline: 2px solid var(--wcdp-main-2, currentColor);
     outline-offset: 2px;
 }
 

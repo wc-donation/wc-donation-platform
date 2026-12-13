@@ -63,7 +63,10 @@ to submit a step through the normal validation, extension hooks, and AJAX flow.
 
 Overlay steps should own their content and actions; the shared core API owns
 visibility, focus restoration, popup-close interception, and the common
-display lifecycle.
+display lifecycle. The core API prepends a back button (matching the style 6
+back control) to every shown overlay step; its only action is to hide that step
+and return to the donation form. Set `data-wcdp-overlay-step-no-back` on a step
+to suppress the button.
 
 ## Templates and assets
 

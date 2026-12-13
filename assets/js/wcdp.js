@@ -47,6 +47,47 @@
 		);
 	}
 
+	function ensureOverlayStepBackButton( form, step ) {
+		if (
+			! step.classList.contains( 'wcdp-overlay-step' ) ||
+			step.hasAttribute( 'data-wcdp-overlay-step-no-back' ) ||
+			step.querySelector( '.wcdp-overlay-step-back-wrap' )
+		) {
+			return;
+		}
+
+		const wrap = document.createElement( 'div' );
+		wrap.className = 'wcdp-overlay-step-back-wrap';
+
+		const button = document.createElement( 'button' );
+		button.type = 'button';
+		button.className = 'wcdp-overlay-step-back';
+		button.setAttribute(
+			'aria-label',
+			__( 'Go to previous step', 'wc-donation-platform' )
+		);
+		button.innerHTML =
+			'<svg class="wcdp-overlay-step-back-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M15.05 18.2 8.95 12l6.1-6.2"/></svg>';
+		button.addEventListener( 'click', () => {
+			hideOverlayStep( form, step );
+		} );
+
+		wrap.appendChild( button );
+		step.prepend( wrap );
+	}
+
+	function getOverlayStepFocusTarget( step ) {
+		const candidates = step.querySelectorAll(
+			'input:not([type="hidden"]), button, a[href], [tabindex]:not([tabindex="-1"])'
+		);
+		for ( const candidate of candidates ) {
+			if ( ! candidate.closest( '.wcdp-overlay-step-back-wrap' ) ) {
+				return candidate;
+			}
+		}
+		return step;
+	}
+
 	function showOverlayStep( form, step ) {
 		const root = getOverlayStepRoot( form );
 		if ( ! root || ! step ) {
@@ -56,6 +97,8 @@
 		if ( step.parentElement !== root ) {
 			root.append( step );
 		}
+
+		ensureOverlayStepBackButton( form, step );
 
 		const previousState = overlayStepState.get( root );
 		const childAttributes =
@@ -91,10 +134,7 @@
 				previousState?.focusedElement || document.activeElement,
 		} );
 
-		const focusTarget =
-			step.querySelector(
-				'input:not([type="hidden"]), button, a[href], [tabindex]:not([tabindex="-1"])'
-			) || step;
+		const focusTarget = getOverlayStepFocusTarget( step );
 		if ( focusTarget === step && ! step.hasAttribute( 'tabindex' ) ) {
 			step.tabIndex = -1;
 		}
