@@ -4,10 +4,11 @@
 	"description": "Donation Platform for WooCommerce is a Fundraising and Donor Management System.",
 	"author": "Jonas Hoebenreich",
 	"license": "GPL-2.0-or-later",
+	"packageManager": "pnpm@10.33.4",
 	"main": "build/index.js",
 	"scripts": {
 		"build": "wp-scripts build && npm run minify:wcdp",
-		"minify:wcdp": "npx terser ./assets/js/wcdp.js --compress --mangle --output ./assets/js/wcdp.min.js",
+		"minify:wcdp": "terser ./assets/js/wcdp.js --compress --mangle --output ./assets/js/wcdp.min.js",
 		"format": "wp-scripts format",
 		"lint:css": "wp-scripts lint-style",
 		"lint:js": "wp-scripts lint-js",
