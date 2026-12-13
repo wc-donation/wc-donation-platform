@@ -200,11 +200,11 @@ main#main .wcdp-form {
     margin: 0;
 }
 
-.wcdp-show-overlay-step > .wcdp-form {
+.wcdp-show-overlay-step>.wcdp-form {
     display: none;
 }
 
-.wcdp-form.wcdp-show-overlay-step > :not(.wcdp-overlay-step) {
+.wcdp-form.wcdp-show-overlay-step> :not(.wcdp-overlay-step) {
     display: none;
 }
 
@@ -341,15 +341,15 @@ ul.wcdp_options>li>input:hover:not(:disabled):not(:checked)+label {
     padding: 0;
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(21ch, 1fr));
+    grid-template-columns: 1fr 1fr 1fr;
     grid-gap: 8px;
     align-items: center;
     list-style: none;
 }
 
-.wcdp_amount {
-    /* grid-template-columns: repeat(auto-fit, minmax(14ch, 1fr)); */
-    grid-template-columns: 1fr 1fr 1fr;
+.variations .wcdp_options {
+    grid-template-columns: repeat(auto-fit,
+            minmax(min(100%, var(--wcdp-variation-option-width, 21ch)), 1fr));
 }
 
 .wcdp-choose-donation>.wcdp_options>li,

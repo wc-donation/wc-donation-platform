@@ -18,6 +18,34 @@
 		return;
 	}
 
+	function initializeVariationOptionWidths() {
+		document
+			.querySelectorAll( '.variations .wcdp_options' )
+			.forEach( ( list ) => {
+				let widestLabel = 0;
+
+				list.querySelectorAll( 'label' ).forEach( ( label ) => {
+					const measuringLabel = label.cloneNode( true );
+					measuringLabel.style.cssText =
+						'position:absolute;visibility:hidden;width:max-content;max-width:none;white-space:nowrap';
+					label.parentElement.append( measuringLabel );
+					widestLabel =
+						Math.max(
+							widestLabel,
+							measuringLabel.getBoundingClientRect().width
+						) + 20; // add 10px for padding
+					measuringLabel.remove();
+				} );
+
+				if ( widestLabel > 0 ) {
+					list.style.setProperty(
+						'--wcdp-variation-option-width',
+						`${ Math.ceil( widestLabel ) }px`
+					);
+				}
+			} );
+	}
+
 	let currentFormData;
 
 	const serializeForm = ( form ) =>
@@ -101,8 +129,7 @@
 		ensureOverlayStepBackButton( form, step );
 
 		const previousState = overlayStepState.get( root );
-		const childAttributes =
-			previousState?.childAttributes || new Map();
+		const childAttributes = previousState?.childAttributes || new Map();
 		Array.from( root.children ).forEach( ( child ) => {
 			if ( ! childAttributes.has( child ) ) {
 				childAttributes.set( child, {
@@ -111,20 +138,19 @@
 				} );
 			}
 		} );
-		Array.from( root.children )
-			.forEach( ( overlayStep ) => {
-				if ( overlayStep === step ) {
-					overlayStep.hidden = false;
-					overlayStep.setAttribute( 'aria-hidden', 'false' );
-				} else if (
-					overlayStep.classList.contains( 'wcdp-overlay-step' )
-				) {
-					overlayStep.hidden = true;
-					overlayStep.setAttribute( 'aria-hidden', 'true' );
-				} else {
-					overlayStep.setAttribute( 'aria-hidden', 'true' );
-				}
-			} );
+		Array.from( root.children ).forEach( ( overlayStep ) => {
+			if ( overlayStep === step ) {
+				overlayStep.hidden = false;
+				overlayStep.setAttribute( 'aria-hidden', 'false' );
+			} else if (
+				overlayStep.classList.contains( 'wcdp-overlay-step' )
+			) {
+				overlayStep.hidden = true;
+				overlayStep.setAttribute( 'aria-hidden', 'true' );
+			} else {
+				overlayStep.setAttribute( 'aria-hidden', 'true' );
+			}
+		} );
 
 		root.classList.add( 'wcdp-show-overlay-step' );
 		overlayStepState.set( root, {
@@ -213,9 +239,7 @@
 				( context?.matches?.( '.wcdp-overlay' ) ? context : null ) ||
 				document.querySelector( '.wcdp-overlay' );
 			if ( overlay ) {
-				const form = context?.matches?.(
-					'form.wcdp-choose-donation'
-				)
+				const form = context?.matches?.( 'form.wcdp-choose-donation' )
 					? context
 					: overlay.querySelector( 'form.wcdp-choose-donation' );
 				if ( form ) {
@@ -792,6 +816,8 @@
 	let expressHeadingTimeout = 10;
 	//initialize WCDP in Frontend
 	document.addEventListener( 'DOMContentLoaded', () => {
+		initializeVariationOptionWidths();
+
 		const spinners = document.querySelectorAll( '.wcdp-loader' );
 		const forms = document.querySelectorAll( '.wc-donation-platform' );
 
