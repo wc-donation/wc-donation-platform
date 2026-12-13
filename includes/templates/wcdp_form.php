@@ -15,181 +15,108 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 
-<noscript>
-	<ul class="woocommerce-error" role="alert">
-		<li><?php esc_html_e( 'Please activate JavaScript to continue with your donation.', 'wc-donation-platform' ); ?>
-		</li>
-	</ul>
-</noscript>
+<div class="wcdp-form-container">
+	<noscript>
+		<ul class="woocommerce-error" role="alert">
+			<li><?php esc_html_e( 'Please activate JavaScript to continue with your donation.', 'wc-donation-platform' ); ?>
+			</li>
+		</ul>
+	</noscript>
 
-<?php
-$form_id       = wp_unique_id( 'wcdp_' ) . '_';
-$theme         = isset( $value['theme'] ) && (int) $value['theme'] === 2 ? 2 : 1;
-$theme_classes = $theme === 2 ? 'wcdp-theme-2 wcdp-theme-modern' : 'wcdp-theme-1';
+	<?php
+	$form_id       = wp_unique_id( 'wcdp_' ) . '_';
+	$theme         = isset( $value['theme'] ) && (int) $value['theme'] === 2 ? 2 : 1;
+	$theme_classes = $theme === 2 ? 'wcdp-theme-2 wcdp-theme-modern' : 'wcdp-theme-1';
 
-// Encapsulate donation form in a popup?
-if ( $value['popup'] ) :
-	?>
-	<div id="wcdp-form" class="wcdp-overlay <?php echo function_exists( 'wcdpp_donation_reminder_is_enabled' ) && wcdpp_donation_reminder_is_enabled() ? 'wcdpp-donation-reminder-enabled' : ''; ?>">
-		<div id="wcdp-cancel" class="wcdp-modal-close"></div>
-		<div id="wcdp-popup" class="wcdp-popup">
-			<div aria-label="<?php esc_html_e( 'Close', 'wc-donation-platform' ); ?>" class="wcdp-close wcdp-modal-close">
-				<svg viewbox="0 0 40 40">
-					<path class="close-x" d="M 10,10 L 30,30 M 30,10 L 10,30" />
-				</svg>
-			</div>
-			<div class="wcdp">
-			<?php do_action( 'wcdp_popup_before_form', $product_id, $context ); ?>
-			<?php endif; ?>
-
-			<div class="wc-donation-platform woocommerce wcdp-form <?php echo esc_attr( $theme_classes . ' ' . $value['className'] ); ?>"
-				id="wcdp" style="visibility:hidden" data-formid="<?php echo $form_id; ?>">
-				<?php do_action( 'wcdp_overlay_steps', $product_id, $context, (bool) $value['popup'] ); ?>
-				<div class="lds-ellipsis wcdp-loader">
-					<div></div>
-					<div></div>
-					<div></div>
-					<div></div>
+	// Encapsulate donation form in a popup?
+	if ( $value['popup'] ) :
+		?>
+		<div id="wcdp-form" class="wcdp-overlay <?php echo function_exists( 'wcdpp_donation_reminder_is_enabled' ) && wcdpp_donation_reminder_is_enabled() ? 'wcdpp-donation-reminder-enabled' : ''; ?>">
+			<div id="wcdp-cancel" class="wcdp-modal-close"></div>
+			<div id="wcdp-popup" class="wcdp-popup">
+				<div aria-label="<?php esc_html_e( 'Close', 'wc-donation-platform' ); ?>" class="wcdp-close wcdp-modal-close">
+					<svg viewbox="0 0 40 40">
+						<path class="close-x" d="M 10,10 L 30,30 M 30,10 L 10,30" />
+					</svg>
 				</div>
-				<?php
+				<div class="wcdp">
+				<?php do_action( 'wcdp_popup_before_form', $product_id, $context ); ?>
+				<?php endif; ?>
 
-				// Display title of product
-				if ( $value['image'] ) {
-					echo '<div class="wcdp-product-image">' . $product->get_image( 'medium_large' ) . '</div>';
-				}
+				<div class="wc-donation-platform woocommerce wcdp-form <?php echo esc_attr( $theme_classes . ' ' . $value['className'] ); ?>"
+					id="wcdp" style="visibility:hidden" data-formid="<?php echo $form_id; ?>">
+					<?php do_action( 'wcdp_overlay_steps', $product_id, $context, (bool) $value['popup'] ); ?>
+					<div class="lds-ellipsis wcdp-loader">
+						<div></div>
+						<div></div>
+						<div></div>
+						<div></div>
+					</div>
+					<?php
 
-				do_action( 'wcdp_before_donation_form', $product_id, $context );
+					// Display title of product
+					if ( $value['image'] ) {
+						echo '<div class="wcdp-product-image">' . $product->get_image( 'medium_large' ) . '</div>';
+					}
 
-				switch ( $value['style'] ) {
-					case 2:
-						// Style 2: one-page form
-						wc_get_template(
-							'styles/wcdp_form_style_2.php',
-							array(
-								'value'      => $value,
-								'product'    => $product,
-								'context'    => $context,
-								'product_id' => $product_id,
-								'has_child'  => $has_child,
-								'checkout'   => $checkout,
-								'form_id'    => $form_id,
-							),
-							'',
-							WCDP_DIR . 'includes/templates/'
-						);
-						break;
-					case 3:
-						// Style 3: 3 steps, without header
-						wc_get_template(
-							'styles/wcdp_form_style_3.php',
-							array(
-								'value'      => $value,
-								'product'    => $product,
-								'context'    => $context,
-								'product_id' => $product_id,
-								'has_child'  => $has_child,
-								'checkout'   => $checkout,
-								'form_id'    => $form_id,
-							),
-							'',
-							WCDP_DIR . 'includes/templates/'
-						);
-						break;
-					case '4':
-						// Just first step, only on Product page
-						wc_get_template(
-							'styles/wcdp_form_style_4.php',
-							array(
-								'value'      => $value,
-								'product'    => $product,
-								'context'    => $context,
-								'product_id' => $product_id,
-								'has_child'  => $has_child,
-								'checkout'   => $checkout,
-								'form_id'    => $form_id,
-							),
-							'',
-							WCDP_DIR . 'includes/templates/'
-						);
-						break;
-					case '5':
-						// Just first step, only on Product page
-						wc_get_template(
-							'styles/wcdp_form_style_5.php',
-							array(
-								'value'      => $value,
-								'product'    => $product,
-								'context'    => $context,
-								'product_id' => $product_id,
-								'has_child'  => $has_child,
-								'checkout'   => $checkout,
-								'form_id'    => $form_id,
-							),
-							'',
-							WCDP_DIR . 'includes/templates/'
-						);
+					do_action( 'wcdp_before_donation_form', $product_id, $context );
 
-						break;
-					case '6':
-						// Style 6: steps without header, top back arrow, bottom next buttons
-						wc_get_template(
-							'styles/wcdp_form_style_6.php',
-							array(
-								'value'      => $value,
-								'product'    => $product,
-								'context'    => $context,
-								'product_id' => $product_id,
-								'has_child'  => $has_child,
-								'checkout'   => $checkout,
-								'form_id'    => $form_id,
-							),
-							'',
-							WCDP_DIR . 'includes/templates/'
-						);
-
-						break;
-					case '7':
-						// Style 7: 2 steps (details & payment combined), without header
-						wc_get_template(
-							'styles/wcdp_form_style_7.php',
-							array(
-								'value'      => $value,
-								'product'    => $product,
-								'context'    => $context,
-								'product_id' => $product_id,
-								'has_child'  => $has_child,
-								'checkout'   => $checkout,
-								'form_id'    => $form_id,
-							),
-							'',
-							WCDP_DIR . 'includes/templates/'
-						);
-
-						break;
-					case '8':
-						// Style 8: 2 steps (details & payment combined), with banner header
-						wc_get_template(
-							'styles/wcdp_form_style_8.php',
-							array(
-								'value'      => $value,
-								'product'    => $product,
-								'context'    => $context,
-								'product_id' => $product_id,
-								'has_child'  => $has_child,
-								'checkout'   => $checkout,
-								'form_id'    => $form_id,
-							),
-							'',
-							WCDP_DIR . 'includes/templates/'
-						);
-
-						break;
-					/** @noinspection PhpMissingBreakStatementInspection */
-					case 'checkout':
-						if ( $context == 'checkout' ) {
-							// Just first step, only on Checkout page
+					switch ( $value['style'] ) {
+						case 2:
+							// Style 2: one-page form
 							wc_get_template(
-								'styles/wcdp_form_style_checkout.php',
+								'styles/wcdp_form_style_2.php',
+								array(
+									'value'      => $value,
+									'product'    => $product,
+									'context'    => $context,
+									'product_id' => $product_id,
+									'has_child'  => $has_child,
+									'checkout'   => $checkout,
+									'form_id'    => $form_id,
+								),
+								'',
+								WCDP_DIR . 'includes/templates/'
+							);
+							break;
+						case 3:
+							// Style 3: 3 steps, without header
+							wc_get_template(
+								'styles/wcdp_form_style_3.php',
+								array(
+									'value'      => $value,
+									'product'    => $product,
+									'context'    => $context,
+									'product_id' => $product_id,
+									'has_child'  => $has_child,
+									'checkout'   => $checkout,
+									'form_id'    => $form_id,
+								),
+								'',
+								WCDP_DIR . 'includes/templates/'
+							);
+							break;
+						case '4':
+							// Just first step, only on Product page
+							wc_get_template(
+								'styles/wcdp_form_style_4.php',
+								array(
+									'value'      => $value,
+									'product'    => $product,
+									'context'    => $context,
+									'product_id' => $product_id,
+									'has_child'  => $has_child,
+									'checkout'   => $checkout,
+									'form_id'    => $form_id,
+								),
+								'',
+								WCDP_DIR . 'includes/templates/'
+							);
+							break;
+						case '5':
+							// Just first step, only on Product page
+							wc_get_template(
+								'styles/wcdp_form_style_5.php',
 								array(
 									'value'      => $value,
 									'product'    => $product,
@@ -204,38 +131,113 @@ if ( $value['popup'] ) :
 							);
 
 							break;
-						}
-						// no break here
-					default:
-						// Default Style: 3 steps, with progress bar
-						wc_get_template(
-							'styles/wcdp_form_style_1.php',
-							array(
-								'value'      => $value,
-								'product'    => $product,
-								'context'    => $context,
-								'product_id' => $product_id,
-								'has_child'  => $has_child,
-								'checkout'   => $checkout,
-								'form_id'    => $form_id,
-							),
-							'',
-							WCDP_DIR . 'includes/templates/'
-						);
+						case '6':
+							// Style 6: steps without header, top back arrow, bottom next buttons
+							wc_get_template(
+								'styles/wcdp_form_style_6.php',
+								array(
+									'value'      => $value,
+									'product'    => $product,
+									'context'    => $context,
+									'product_id' => $product_id,
+									'has_child'  => $has_child,
+									'checkout'   => $checkout,
+									'form_id'    => $form_id,
+								),
+								'',
+								WCDP_DIR . 'includes/templates/'
+							);
 
-						break;
-				}
+							break;
+						case '7':
+							// Style 7: 2 steps (details & payment combined), without header
+							wc_get_template(
+								'styles/wcdp_form_style_7.php',
+								array(
+									'value'      => $value,
+									'product'    => $product,
+									'context'    => $context,
+									'product_id' => $product_id,
+									'has_child'  => $has_child,
+									'checkout'   => $checkout,
+									'form_id'    => $form_id,
+								),
+								'',
+								WCDP_DIR . 'includes/templates/'
+							);
 
-				do_action( 'wcdp_after_donation_form', $product_id, $context );
+							break;
+						case '8':
+							// Style 8: 2 steps (details & payment combined), with banner header
+							wc_get_template(
+								'styles/wcdp_form_style_8.php',
+								array(
+									'value'      => $value,
+									'product'    => $product,
+									'context'    => $context,
+									'product_id' => $product_id,
+									'has_child'  => $has_child,
+									'checkout'   => $checkout,
+									'form_id'    => $form_id,
+								),
+								'',
+								WCDP_DIR . 'includes/templates/'
+							);
 
-				?>
-			</div>
+							break;
+						/** @noinspection PhpMissingBreakStatementInspection */
+						case 'checkout':
+							if ( $context == 'checkout' ) {
+								// Just first step, only on Checkout page
+								wc_get_template(
+									'styles/wcdp_form_style_checkout.php',
+									array(
+										'value'      => $value,
+										'product'    => $product,
+										'context'    => $context,
+										'product_id' => $product_id,
+										'has_child'  => $has_child,
+										'checkout'   => $checkout,
+										'form_id'    => $form_id,
+									),
+									'',
+									WCDP_DIR . 'includes/templates/'
+								);
 
-			<?php
-			// Closing divs of popup
-			if ( $value['popup'] ) :
-				?>
+								break;
+							}
+							// no break here
+						default:
+							// Default Style: 3 steps, with progress bar
+							wc_get_template(
+								'styles/wcdp_form_style_1.php',
+								array(
+									'value'      => $value,
+									'product'    => $product,
+									'context'    => $context,
+									'product_id' => $product_id,
+									'has_child'  => $has_child,
+									'checkout'   => $checkout,
+									'form_id'    => $form_id,
+								),
+								'',
+								WCDP_DIR . 'includes/templates/'
+							);
+
+							break;
+					}
+
+					do_action( 'wcdp_after_donation_form', $product_id, $context );
+
+					?>
+				</div>
+
+				<?php
+				// Closing divs of popup
+				if ( $value['popup'] ) :
+					?>
+				</div>
 			</div>
 		</div>
-	</div>
-<?php endif; ?>
+	<?php endif; ?>
+</div>
