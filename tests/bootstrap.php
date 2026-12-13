@@ -1,0 +1,19 @@
+<?php
+/**
+ * PHPUnit bootstrap for the base plugin unit tests.
+ *
+ * @package WC_Donation_Platform\Tests
+ */
+
+define('WCDP_DIR', dirname(__DIR__) . '/');
+define('WCDP_DIR_URL', 'https://example.test/wp-content/plugins/wc-donation-platform/');
+define('WCDP_VERSION', 'test');
+
+require_once __DIR__ . '/wp-stubs.php';
+require_once __DIR__ . '/TestCase.php';
+
+require_once WCDP_DIR . 'includes/class-wcdp-form.php';
+require_once WCDP_DIR . 'includes/class-wcdp-hooks.php';
+require_once WCDP_DIR . 'includes/class-wcdp-progress.php';
+require_once WCDP_DIR . 'includes/class-wcdp-donation-upsells.php';
+require_once WCDP_DIR . 'includes/integrations/class-wcdp-integrator.php';

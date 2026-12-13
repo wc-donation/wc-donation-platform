@@ -1,0 +1,15 @@
+{
+    "name": "wcdp/base-plugin-tests",
+    "description": "Unit tests for the Donation Platform for WooCommerce base plugin",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

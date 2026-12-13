@@ -86,3 +86,10 @@ to suppress the button.
 - Review [`README.md`](../README.md) and the existing public documentation
   before changing user-facing behavior.
 - Security is very important for the plugin author: make sure to code securely and always sanitize data properly.
+
+## Testing
+
+Unit tests live in [`tests/`](../tests/) and run without WordPress or a database
+using lightweight API stubs. They cover validation, sanitization, template
+precedence and small helper functions. See [`TESTING.md`](TESTING.md) for how to
+run the suite and what it covers.
