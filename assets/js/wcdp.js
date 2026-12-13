@@ -734,19 +734,25 @@
 				}
 
 				if ( currentStep === 2 && targetStep === 3 ) {
-					const requiredFields = Array.from(
-						document.querySelectorAll(
-							'#wcdp-step-2 .validate-required input, #wcdp-step-2 .validate-required select'
+					const currentForm =
+						button.closest( 'form' ) || getDonationForm( button );
+					const validationScope = currentForm || document;
+
+					const fields = Array.from(
+						validationScope.querySelectorAll(
+							'input:not([type="hidden"]), select, textarea'
 						)
 					).filter( ( field ) => isElementVisible( field ) );
 
-					requiredFields.forEach( ( field ) =>
-						field.dispatchEvent( new Event( 'validate' ) )
-					);
+					fields.forEach( ( field ) => {
+						field.dispatchEvent(
+							new Event( 'validate', { bubbles: true } )
+						);
+					} );
 
 					const invalids = Array.from(
-						document.querySelectorAll(
-							'#wcdp-step-2 .woocommerce-invalid'
+						validationScope.querySelectorAll(
+							'.woocommerce-invalid'
 						)
 					).filter( ( field ) => isElementVisible( field ) );
 
