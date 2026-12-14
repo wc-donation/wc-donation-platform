@@ -11,6 +11,15 @@
 	flex-direction: column;
 	gap: 2px;
 	margin: 0 !important;
+	position: sticky;
+	top: 48px;
+}
+
+@media screen and (max-width: 782px) {
+	.wcdp-settings-navigation {
+		position: static;
+		top: auto;
+	}
 }
 
 .wcdp-settings-navigation__link {
@@ -32,6 +41,23 @@
 	min-width: 0;
 }
 
+#mainform {
+	padding-bottom: 88px;
+}
+
+#mainform>p.submit {
+	position: fixed;
+	right: 24px;
+	bottom: 24px;
+	z-index: 100000;
+	margin: 0;
+	padding: 0;
+}
+
+#mainform>p.submit .woocommerce-save-button {
+	box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+}
+
 @media screen and (max-width: 782px) {
 	.wcdp-settings-layout {
 		display: block;
@@ -39,5 +65,10 @@
 
 	.wcdp-settings-navigation {
 		margin-bottom: 20px;
+	}
+
+	#mainform>p.submit {
+		right: 16px;
+		bottom: 16px;
 	}
 }
