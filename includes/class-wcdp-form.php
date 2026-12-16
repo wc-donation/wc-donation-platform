@@ -550,11 +550,15 @@ class WCDP_Form
 			)
 			|| (wp_doing_ajax() && isset($_REQUEST['postid']) && self::is_donable((int) $_REQUEST['postid']))
 		) {
-			define('WCDP_FORM', true);
+			if (!defined('WCDP_FORM')) {
+				define('WCDP_FORM', true);
+			}
 			return true;
 		}
 		if (!is_null($post)) {
-			define('WCDP_FORM', false);
+			if (!defined('WCDP_FORM')) {
+				define('WCDP_FORM', false);
+			}
 		}
 		return false;
 	}

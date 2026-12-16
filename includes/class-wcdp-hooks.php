@@ -353,7 +353,9 @@ class WCDP_Hooks {
 			has_block( 'wc-donation-platform/wcdp' )
 			|| ( ! is_null( $post ) && ( has_shortcode( $post->post_content, 'wcdp_donation_form' ) || has_shortcode( $post->post_content, 'product_page' ) ) )
 		) {
-			define( 'WCDP_FORM', true );
+			if ( ! defined( 'WCDP_FORM' ) ) {
+				define( 'WCDP_FORM', true );
+			}
 			return true;
 		} else {
 			return false;
