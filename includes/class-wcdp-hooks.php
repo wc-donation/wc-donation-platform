@@ -12,6 +12,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WCDP_Hooks {
 
 	/**
+	 * Whether the WCDP checkout/review-order.php template will render in this request.
+	 *
+	 * The template exposes the dedicated wcdp_fee_recovery hook, so the fee
+	 * recovery checkbox can be rendered in its preferred footer position.
+	 *
+	 * @var bool
+	 */
+	public static $using_wcdp_review_order = false;
+
+	/**
 	 * Resolve a WCDP template with explicit theme override support and configurable precedence.
 	 *
 	 * Explicit theme overrides live under yourtheme/wc-donation-platform/<namespace>/...
@@ -113,10 +123,10 @@ class WCDP_Hooks {
 			// Rename Order notes to Donation notes
 			add_filter( 'woocommerce_checkout_fields', array( $this, 'woocommerce_checkout_fields' ), 10 );
 
-			// Remove x 1 after a product name
-			add_filter( 'woocommerce_order_item_quantity_html', '__return_empty_string' );
+			// Remove x 1 after a donation product name
+			add_filter( 'woocommerce_order_item_quantity_html', array( $this, 'wcdp_order_item_quantity_html' ), 10, 2 );
 
-			// Add donation selection form on checkout page
+			// Rename "Related products" heading on donation product pages
 			add_action( 'woocommerce_product_related_products_heading', array( $this, 'wcdp_product_related_products_heading' ) );
 
 			// Change "Add to Cart" Button Text
@@ -223,11 +233,18 @@ class WCDP_Hooks {
 			case 'checkout/form-checkout.php':
 			case 'checkout/payment.php':
 			case 'checkout/form-billing.php':
-				if (
+				$using_wcdp_template = (
 					get_option( 'wcdp_compatibility_mode', 'no' ) === 'no' &&
 					WCDP_Form::cart_contains_only_donations()
-				) {
+				);
+				if ( $using_wcdp_template ) {
 					$template = self::resolve_template_precedence( $template, $path . $template_name, $template_name );
+				}
+				if ( 'checkout/review-order.php' === $template_name ) {
+					// Track whether the WCDP review-order template (which exposes the
+					// dedicated wcdp_fee_recovery hook) will actually render, so the
+					// fee recovery checkbox is not rendered twice.
+					self::$using_wcdp_review_order = $using_wcdp_template && ( $template === $path . $template_name );
 				}
 				break;
 
@@ -414,6 +431,28 @@ class WCDP_Hooks {
 	}
 
 	/**
+	 * Hide the quantity for donation products in order item tables.
+	 *
+	 * @param string                     $html Quantity HTML.
+	 * @param WC_Order_Item_Product|null $item Order item.
+	 * @return string
+	 */
+	public function wcdp_order_item_quantity_html( $html, $item ): string {
+		if ( ! $item instanceof WC_Order_Item_Product ) {
+			return $html;
+		}
+
+		$product_id   = $item->get_product_id();
+		$variation_id = $item->get_variation_id();
+
+		if ( WCDP_Form::is_donable( $product_id ) || ( $variation_id && WCDP_Form::is_donable( $variation_id ) ) ) {
+			return '';
+		}
+
+		return $html;
+	}
+
+	/**
 	 * Rename "Returning customer?" to "Returning donor?" on checkout login form.
 	 *
 	 * @param string $message
@@ -561,10 +600,16 @@ class WCDP_Hooks {
 	}
 
 	/**
-	 * Change "Related Products Heading"
+	 * Change "Related Products Heading" on donation product pages
+	 *
+	 * @param string $heading
+	 * @return string
 	 */
-	public function wcdp_product_related_products_heading() {
-		return __( 'Related projects', 'wc-donation-platform' );
+	public function wcdp_product_related_products_heading( $heading ) {
+		if ( is_singular( 'product' ) && WCDP_Form::is_donable( get_queried_object_id() ) ) {
+			return __( 'Related projects', 'wc-donation-platform' );
+		}
+		return $heading;
 	}
 
 	/**

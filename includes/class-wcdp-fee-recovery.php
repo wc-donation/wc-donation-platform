@@ -14,13 +14,28 @@ class WCDP_Fee_Recovery {
 			return;
 		}
 
-		$action = get_option( 'wcdp_compatibility_mode', 'no' ) === 'no'
-			? 'wcdp_fee_recovery'
-			: 'woocommerce_review_order_after_cart_contents';
+		// Preferred position: inside the WCDP review-order footer, right above the fees.
+		add_action( 'wcdp_fee_recovery', array( $this, 'add_fee_recovery_checkbox' ) );
 
-		add_action( $action, array( $this, 'add_fee_recovery_checkbox' ) );
+		// Fallback for the default WooCommerce (or theme override) review-order template,
+		// which only exposes the standard cart-contents hook.
+		add_action( 'woocommerce_review_order_after_cart_contents', array( $this, 'add_fee_recovery_checkbox_fallback' ) );
 		add_action( 'woocommerce_cart_calculate_fees', array( $this, 'add_transaction_fee_cart' ), 10, 1 );
 		add_action( 'woocommerce_admin_field_wcdp_fee_recovery', array( $this, 'settings_fee_recovery' ) );
+	}
+
+	/**
+	 * Add the fee recovery checkbox at the fallback position.
+	 *
+	 * When the WCDP review-order template renders, it calls the dedicated
+	 * wcdp_fee_recovery hook, so the checkbox is already shown in its preferred
+	 * footer position and must not be rendered again here.
+	 */
+	public function add_fee_recovery_checkbox_fallback(): void {
+		if ( ! empty( WCDP_Hooks::$using_wcdp_review_order ) ) {
+			return;
+		}
+		$this->add_fee_recovery_checkbox();
 	}
 
 	/**

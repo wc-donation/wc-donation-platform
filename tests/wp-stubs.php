@@ -46,6 +46,8 @@ function wcdp_test_reset(): void {
 	$GLOBALS['wcdp_test_human_diff']      = '3 weeks';
 	$GLOBALS['wcdp_test_current_user_can'] = true;
 	$GLOBALS['wcdp_test_is_product']      = false;
+	$GLOBALS['wcdp_test_is_singular']     = false;
+	$GLOBALS['wcdp_test_queried_object_id'] = 0;
 	$GLOBALS['wcdp_test_is_checkout']     = false;
 	$GLOBALS['wcdp_test_has_block']       = false;
 	$GLOBALS['wcdp_test_has_shortcode']   = false;
@@ -60,6 +62,10 @@ function wcdp_test_reset(): void {
 
 	if (class_exists('WCDP_Settings_Navigation', false)) {
 		WCDP_Settings_Navigation::reset();
+	}
+
+	if (class_exists('WCDP_Hooks', false)) {
+		WCDP_Hooks::$using_wcdp_review_order = false;
 	}
 }
 
@@ -368,6 +374,16 @@ if (!function_exists('esc_attr')) {
 	}
 }
 
+if (!function_exists('checked')) {
+	function checked($checked, $current = true, $display = true) {
+		$result = ((string) $checked === (string) $current) ? " checked='checked'" : '';
+		if ($display) {
+			echo $result;
+		}
+		return $result;
+	}
+}
+
 if (!function_exists('esc_url')) {
 	function esc_url($url) {
 		return (string) $url;
@@ -552,6 +568,18 @@ if (!function_exists('is_multisite')) {
 if (!function_exists('is_product')) {
 	function is_product() {
 		return (bool) $GLOBALS['wcdp_test_is_product'];
+	}
+}
+
+if (!function_exists('is_singular')) {
+	function is_singular($post_types = '') {
+		return (bool) $GLOBALS['wcdp_test_is_singular'];
+	}
+}
+
+if (!function_exists('get_queried_object_id')) {
+	function get_queried_object_id() {
+		return (int) $GLOBALS['wcdp_test_queried_object_id'];
 	}
 }
 
@@ -911,6 +939,23 @@ if (!class_exists('WC_Order')) {
 		public $items = array();
 		public function get_items() {
 			return $this->items;
+		}
+	}
+}
+
+if (!class_exists('WC_Order_Item_Product')) {
+	class WC_Order_Item_Product {
+		private $product_id;
+		private $variation_id;
+		public function __construct($product_id = 0, $variation_id = 0) {
+			$this->product_id   = (int) $product_id;
+			$this->variation_id = (int) $variation_id;
+		}
+		public function get_product_id() {
+			return $this->product_id;
+		}
+		public function get_variation_id() {
+			return $this->variation_id;
 		}
 	}
 }
