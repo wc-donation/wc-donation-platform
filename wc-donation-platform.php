@@ -194,7 +194,7 @@ if (!class_exists('WCDP')) {
          */
         public static function plugin_row_meta($links, $file): array
         {
-            if (strpos($file, basename(__FILE__))) {
+            if (false !== strpos($file, basename(__FILE__))) {
                 $row_meta = array(
                     'docs' => '<a href="' . esc_url('https://www.wc-donation.com/documentation/') . '" aria-label="' . esc_attr__('View Documentation of Donation Platform for WooCommerce', 'wc-donation-platform') . '">' . esc_html__('Documentation', 'wc-donation-platform') . '</a>',
                 );

@@ -80,9 +80,10 @@ class WCDP_Express_Checkout {
 	 * @return int|string
 	 */
 	function stripe_extract_amount() {
-		if ( isset( $_REQUEST['attributes'] ) ) {
-			if ( isset( $_REQUEST['attributes']['attribute_wcdp_donation_amount'] ) ) {
-				return sanitize_text_field( $_REQUEST['attributes']['attribute_wcdp_donation_amount'] );
+		if ( isset( $_REQUEST['attributes'] ) && is_array( $_REQUEST['attributes'] ) ) {
+			$amount = $_REQUEST['attributes']['attribute_wcdp_donation_amount'] ?? null;
+			if ( is_scalar( $amount ) ) {
+				return sanitize_text_field( wp_unslash( (string) $amount ) );
 			}
 		}
 		return -1;

@@ -59,7 +59,7 @@ class WCDP_Subscriptions_For_WooCommerce {
 	 */
 	public static function modify_template( $template = '', $template_name = '', $args = array(), $template_path = '', $default_path = '' ): string {
 		// Only apply for Subscriptions for WooCommerce Templates
-		if ( ! strpos( $default_path, 'subscriptions-for-woocommerce' ) ) {
+		if ( false === strpos( $default_path, 'subscriptions-for-woocommerce' ) ) {
 			return $template;
 		}
 		// Return if the template has been overwritten in yourtheme/woocommerce/XXX

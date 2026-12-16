@@ -526,7 +526,7 @@ class WCDP_Leaderboard {
 				'{datetime}'          => "<span class='wcdp-leaderboard-datetime'>" . $datetime->format( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) . '</span>',
 				'{date}'              => "<span class='wcdp-leaderboard-date'>" . $datetime->format( get_option( 'date_format' ) ) . '</span>',
 				'{city}'              => "<span class='wcdp-leaderboard-city'>" . wp_strip_all_tags( $donation['city'] ) . '</span>',
-				'{country}'           => "<span class='wcdp-leaderboard-country'>" . WC()->countries->countries[ esc_attr( $donation['country'] ) ] . '</span>',
+				'{country}'           => "<span class='wcdp-leaderboard-country'>" . wp_strip_all_tags( $this->get_country_name( $donation['country'] ) ) . '</span>',
 				'{country_code}'      => "<span class='wcdp-leaderboard-country_code'>" . wp_strip_all_tags( $donation['country'] ) . '</span>',
 				'{postcode}'          => "<span class='wcdp-leaderboard-postcode'>" . wp_strip_all_tags( $donation['zip'] ) . '</span>',
 				'{currency}'          => "<span class='wcdp-leaderboard-currency'>" . wp_strip_all_tags( $donation['cy'] ) . '</span>',
@@ -700,6 +700,34 @@ class WCDP_Leaderboard {
                 }
             </style>
             <ul class="wcdp-leaderboard-s2 wcdp-leaderboard" id="' . $id . '">';
+	}
+
+	/**
+	 * Resolve a country code to its translated country name.
+	 *
+	 * Falls back to the (uppercased) country code when WooCommerce does not
+	 * know it, so an unexpected or missing code never triggers an undefined
+	 * array key warning.
+	 *
+	 * @param string $country_code Two letter country code.
+	 * @return string
+	 */
+	private function get_country_name( $country_code ): string {
+		$country_code = strtoupper( (string) $country_code );
+		if ( '' === $country_code ) {
+			return '';
+		}
+
+		$woocommerce = WC();
+		$countries   = ( is_object( $woocommerce ) && isset( $woocommerce->countries ) && isset( $woocommerce->countries->countries ) )
+			? $woocommerce->countries->countries
+			: array();
+
+		if ( is_array( $countries ) && isset( $countries[ $country_code ] ) ) {
+			return (string) $countries[ $country_code ];
+		}
+
+		return $country_code;
 	}
 
 	/**

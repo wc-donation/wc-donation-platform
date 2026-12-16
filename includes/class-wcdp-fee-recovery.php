@@ -136,7 +136,7 @@ class WCDP_Fee_Recovery {
 							<tr>
 								<td><label><?php echo esc_html( $method->get_title() ); ?></label></td>
 								<td>
-									<?php echo get_woocommerce_currency_symbol(); ?>
+									<?php echo esc_html( get_woocommerce_currency_symbol() ); ?>
 									<input name="wcdp_fixed_<?php echo esc_attr( $method->id ); ?>"
 										id="wcdp_fixed_<?php echo esc_attr( $method->id ); ?>" type="number" style="width: 100px;"
 										value="<?php echo esc_attr( $value_fixed ); ?>"
@@ -163,7 +163,23 @@ class WCDP_Fee_Recovery {
 	 * Check if the fee recovery checkbox was checked
 	 */
 	private function is_fee_recovery_checked(): bool {
-		return isset( $_POST['post_data'] ) && strpos( $_POST['post_data'], 'wcdp_fee_recovery=wcdp_fee_recovery' ) !== false;
+		$post_data = $this->get_post_data();
+		return '' !== $post_data && strpos( $post_data, 'wcdp_fee_recovery=wcdp_fee_recovery' ) !== false;
+	}
+
+	/**
+	 * Return the raw WooCommerce checkout post_data payload as a safe string.
+	 *
+	 * WooCommerce sends the serialized checkout form in the post_data field.
+	 * Guard against array input so a malformed request cannot trigger a
+	 * TypeError in strpos()/preg_match().
+	 */
+	private function get_post_data(): string {
+		if ( ! isset( $_POST['post_data'] ) || ! is_string( $_POST['post_data'] ) ) {
+			return '';
+		}
+
+		return wp_unslash( $_POST['post_data'] );
 	}
 
 	/**
@@ -171,10 +187,16 @@ class WCDP_Fee_Recovery {
 	 */
 	private function get_selected_payment_method(): ?string {
 		if ( $this->is_fee_recovery_checked() ) {
-			preg_match( '/payment_method=([\w-]+)/', $_POST['post_data'], $matches );
-			return isset( $matches[1] ) ? sanitize_key( $matches[1] ) : null;
+			if ( preg_match( '/payment_method=([\w-]+)/', $this->get_post_data(), $matches ) ) {
+				return sanitize_key( $matches[1] );
+			}
+			return null;
 		}
 
-		return isset( $_POST['wcdp_fee_recovery'], $_POST['payment_method'] ) ? sanitize_key( $_POST['payment_method'] ) : null;
+		if ( ! isset( $_POST['wcdp_fee_recovery'], $_POST['payment_method'] ) || ! is_scalar( $_POST['payment_method'] ) ) {
+			return null;
+		}
+
+		return sanitize_key( wp_unslash( (string) $_POST['payment_method'] ) );
 	}
 }

@@ -57,7 +57,8 @@ class WCDP_Form
 	 */
 	public static function wcdp_donation_form(array $value, string $context = 'shortcode'): string
 	{
-		if (!$value['id'] || $value['id'] <= 0) {
+		$value['id'] = isset($value['id']) ? (int) $value['id'] : 0;
+		if ($value['id'] <= 0) {
 			return esc_html__('Invalid shortcode attribute:', 'wc-donation-platform') . ' "id"';
 		}
 		if (!self::is_donable($value['id'])) {
@@ -414,15 +415,27 @@ class WCDP_Form
 
 		$input_name = esc_attr($args['name']);
 
+		// Sanitize the request values once instead of comparing raw $_REQUEST data.
+		$request_attribute = isset($_REQUEST['attribute_' . $args['name']]) && is_scalar($_REQUEST['attribute_' . $args['name']])
+			? sanitize_text_field(wp_unslash((string) $_REQUEST['attribute_' . $args['name']]))
+			: null;
+		$request_value = isset($_REQUEST[$args['name']]) && is_scalar($_REQUEST[$args['name']])
+			? sanitize_text_field(wp_unslash((string) $_REQUEST[$args['name']]))
+			: null;
+		$request_products = isset($_REQUEST['wcdp_products']) && is_scalar($_REQUEST['wcdp_products'])
+			? sanitize_text_field(wp_unslash((string) $_REQUEST['wcdp_products']))
+			: null;
+
 		$ul_id = $args['ul-id'] !== '' ? esc_attr($form_id . $args['ul-id']) : '';
 		$html = '<ul id="' . $ul_id . '" class="' . esc_attr($args['ul-class']) . '" data-name="' . $input_name . '"> ';
 		foreach ($options as $option) {
+			$option_value = (string) $option['input-value'];
 			$html .= '<li><input type="radio" id="' . $form_id . esc_attr($option['input-id']) . '" name="' . $input_name . '" class="' . esc_attr($option['input-class']) . '" value="' . esc_attr($option['input-value']) . '"';
 			if (
 				$option['input-checked']
-				|| (isset($_REQUEST['attribute_' . esc_attr($args['name'])]) && $_REQUEST['attribute_' . esc_attr($args['name'])] == esc_attr($option['input-value']))
-				|| (!isset($_REQUEST[esc_attr($args['name'])]) && !is_null($product) && $product->get_variation_default_attribute(esc_attr($args['name'])) == esc_attr($option['input-value']))
-				|| (isset($_REQUEST['wcdp_products']) && $_REQUEST['wcdp_products'] == esc_attr($option['input-value']))
+				|| (null !== $request_attribute && $request_attribute === $option_value)
+				|| (null === $request_value && !is_null($product) && (string) $product->get_variation_default_attribute($args['name']) === $option_value)
+				|| (null !== $request_products && $request_products === $option_value)
 			) {
 				$html .= ' checked="checked"';
 			}

@@ -160,7 +160,8 @@ class WCDP_Feedback {
 	 * @since v1.2.7
 	 */
 	public function send_survey_data() {
-		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( $_GET['_wpnonce'], 'wcdp_nonce' ) || ! current_user_can( 'administrator' ) ) {
+		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+		if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'wcdp_nonce' ) || ! current_user_can( 'manage_options' ) ) {
 			wp_die();
 		}
 
@@ -198,7 +199,7 @@ class WCDP_Feedback {
 		$plugins_data = $this->get_plugins();
 
 		return array(
-			'action'           => isset( $_POST['type'] ) ? esc_attr( $_POST['type'] ) : '',
+			'action'           => isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '',
 			'name'             => get_bloginfo( 'name' ),
 			'home'             => esc_url( home_url() ),
 			'wp_version'       => get_bloginfo( 'version' ),
@@ -219,8 +220,8 @@ class WCDP_Feedback {
 			'mysql_version'    => $wpdb->db_version(),
 			'php_fsockopen'    => function_exists( 'fsockopen' ),
 
-			'cause_id'         => isset( $_POST['cause_id'] ) ? esc_attr( $_POST['cause_id'] ) : '',
-			'cause_details'    => isset( $_POST['cause_details'] ) ? sanitize_text_field( $_POST['cause_details'] ) : '',
+			'cause_id'         => isset( $_POST['cause_id'] ) ? sanitize_key( wp_unslash( $_POST['cause_id'] ) ) : '',
+			'cause_details'    => isset( $_POST['cause_details'] ) ? sanitize_textarea_field( wp_unslash( $_POST['cause_details'] ) ) : '',
 		);
 	}
 

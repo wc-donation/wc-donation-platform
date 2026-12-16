@@ -582,7 +582,8 @@ class WCDP_Progress {
 			return;
 		}
 
-		if ( ! isset( $_GET['page'] ) || strpos( 'wc-', $_GET['page'] ) !== 0 ) {
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		if ( '' === $page || strpos( $page, 'wc-' ) !== 0 ) {
 			return;
 		}
 

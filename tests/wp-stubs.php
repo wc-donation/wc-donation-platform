@@ -52,6 +52,7 @@ function wcdp_test_reset(): void {
 	$GLOBALS['wcdp_test_has_block']       = false;
 	$GLOBALS['wcdp_test_has_shortcode']   = false;
 	$GLOBALS['wcdp_test_rand']            = 0;
+	$GLOBALS['wcdp_test_unique_id']       = 0;
 	$GLOBALS['post']                      = null;
 
 	$_GET    = array();
@@ -66,6 +67,10 @@ function wcdp_test_reset(): void {
 
 	if (class_exists('WCDP_Hooks', false)) {
 		WCDP_Hooks::$using_wcdp_review_order = false;
+	}
+
+	if (class_exists('WC_Admin_Notices', false)) {
+		WC_Admin_Notices::$notices = array();
 	}
 }
 
@@ -531,6 +536,21 @@ if (!function_exists('wp_rand')) {
 	}
 }
 
+if (!function_exists('wp_unique_id')) {
+	function wp_unique_id($prefix = '') {
+		$GLOBALS['wcdp_test_unique_id']++;
+		return $prefix . $GLOBALS['wcdp_test_unique_id'];
+	}
+}
+
+if (!function_exists('wc_price')) {
+	function wc_price($price, $args = array()) {
+		$currency = is_array($args) && isset($args['currency']) ? $args['currency'] : 'USD';
+		$decimals = is_array($args) && isset($args['decimals']) ? (int) $args['decimals'] : 2;
+		return '<span class="woocommerce-Price-amount amount">' . number_format((float) $price, $decimals) . '&nbsp;' . esc_html($currency) . '</span>';
+	}
+}
+
 /* -------------------------------------------------------------------------
  * Environment / request helpers
  * ---------------------------------------------------------------------- */
@@ -961,7 +981,44 @@ if (!class_exists('WC_Order_Item_Product')) {
 }
 
 if (!class_exists('WC_Cart')) {
-	class WC_Cart {}
+	class WC_Cart {
+		public $total = 0;
+		public $fees  = array();
+
+		public function get_cart_contents_total() {
+			return $this->total;
+		}
+
+		public function add_fee($name, $amount, $taxable = true) {
+			$this->fees[] = array(
+				'name'    => $name,
+				'amount'  => $amount,
+				'taxable' => $taxable,
+			);
+		}
+	}
+}
+
+if (!class_exists('WCDP_Test_Countries')) {
+	class WCDP_Test_Countries {
+		public $countries = array(
+			'US' => 'United States',
+			'DE' => 'Germany',
+			'GB' => 'United Kingdom',
+			'FR' => 'France',
+		);
+	}
+}
+
+if (!class_exists('WC_Admin_Notices')) {
+	class WC_Admin_Notices {
+		public static $notices = array();
+
+		public static function add_custom_notice($key, $html) {
+			self::$notices[$key] = $html;
+			return true;
+		}
+	}
 }
 
 if (!class_exists('WCDP_Test_Cart')) {
@@ -983,14 +1040,16 @@ if (!class_exists('WCDP_Test_Cart')) {
 	}
 }
 
-if (!class_exists('WCDP_Test_WC')) {
+	if (!class_exists('WCDP_Test_WC')) {
 	class WCDP_Test_WC {
 		public $cart;
 		public $checkout = null;
 		public $customer = null;
 		public $session = null;
+		public $countries;
 		public function __construct() {
-			$this->cart = new WCDP_Test_Cart();
+			$this->cart      = new WCDP_Test_Cart();
+			$this->countries = new WCDP_Test_Countries();
 		}
 		public function checkout() {
 			return $this->checkout;

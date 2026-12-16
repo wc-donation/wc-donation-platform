@@ -101,4 +101,25 @@ class FormAmountTest extends WCDP_TestCase
 		$this->assertTrue(WCDP_Form::check_donation_amount('40'));
 		$this->assertFalse(WCDP_Form::check_donation_amount('40.01'));
 	}
+
+	public function test_normalize_accepts_leading_decimal_point(): void
+	{
+		$this->assertSame('0.50', $this->invoke('WCDP_Form', 'normalize_donation_amount', array('.5')));
+	}
+
+	public function test_normalize_rejects_trailing_decimal_point(): void
+	{
+		$this->assertNull($this->invoke('WCDP_Form', 'normalize_donation_amount', array('10.')));
+	}
+
+	public function test_normalize_trims_whitespace(): void
+	{
+		$this->assertSame('10.00', $this->invoke('WCDP_Form', 'normalize_donation_amount', array(' 10 ')));
+	}
+
+	public function test_normalize_rejects_negative_and_signs(): void
+	{
+		$this->assertNull($this->invoke('WCDP_Form', 'normalize_donation_amount', array('+10')));
+		$this->assertNull($this->invoke('WCDP_Form', 'normalize_donation_amount', array('-10')));
+	}
 }

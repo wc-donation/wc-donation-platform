@@ -502,19 +502,17 @@ class WCDP_General_Settings
 			$wcdp_fee_recovery_values = array();
 			$available_payment_methods = WC()->payment_gateways->get_available_payment_gateways();
 			foreach ($available_payment_methods as $method) {
-				if (isset($_POST['wcdp_fixed_' . $method->id]) && $_POST['wcdp_fixed_' . $method->id] >= 0) {
-					$fixed = (float) $_POST['wcdp_fixed_' . $method->id];
-				} else {
-					$fixed = 0;
+				$fixed_key    = 'wcdp_fixed_' . $method->id;
+				$variable_key = 'wcdp_variable_' . $method->id;
+
+				$fixed = 0;
+				if (isset($_POST[$fixed_key]) && is_scalar($_POST[$fixed_key]) && is_numeric($_POST[$fixed_key])) {
+					$fixed = max(0, (float) wp_unslash($_POST[$fixed_key]));
 				}
-				if (
-					isset($_POST['wcdp_variable_' . $method->id]) &&
-					(float) $_POST['wcdp_variable_' . $method->id] >= 0 &&
-					(float) $_POST['wcdp_variable_' . $method->id] <= 100
-				) {
-					$variable = (float) $_POST['wcdp_variable_' . $method->id];
-				} else {
-					$variable = 0;
+
+				$variable = 0;
+				if (isset($_POST[$variable_key]) && is_scalar($_POST[$variable_key]) && is_numeric($_POST[$variable_key])) {
+					$variable = min(100, max(0, (float) wp_unslash($_POST[$variable_key])));
 				}
 
 				$wcdp_fee_recovery_values[$method->id] = array(
