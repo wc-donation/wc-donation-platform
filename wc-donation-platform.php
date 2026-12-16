@@ -4,7 +4,7 @@
  * Plugin URI: https://www.wc-donation.com/
  * Description: Donation Platform for WooCommerce unlocks the power of WooCommerce for your online fundraising & crowdfunding.
  * Author: Jonas Höbenreich
- * Version: 1.5.1
+ * Version: 1.5.2
  * Author URI: https://www.jonh.eu/
  * Plugin URI: https://www.wc-donation.com/
  * GitHub Plugin URI: https://github.com/wc-donation/wc-donation-platform
@@ -23,7 +23,7 @@ if (!defined('ABSPATH'))
 
 define('WCDP_DIR', dirname(__FILE__) . '/');
 define('WCDP_DIR_URL', plugin_dir_url(__FILE__));
-const WCDP_VERSION = '1.5.1';
+const WCDP_VERSION = '1.5.2';
 
 /**
  * Check if WooCommerce is active
