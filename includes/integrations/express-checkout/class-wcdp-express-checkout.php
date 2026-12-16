@@ -62,15 +62,15 @@ class WCDP_Express_Checkout {
 	 * @return mixed
 	 */
 	public function stripe_modify_add_cart_data( $cart_item_data, $product_id, $variation_id, $quantity ) {
-		if ( WCDP_Form::is_donable( $product_id ) ) {
-			$min_donation_amount = get_option( 'wcdp_min_amount', 3 );
-			$max_donation_amount = get_option( 'wcdp_max_amount', 50000 );
-			$amount              = $this->stripe_extract_amount();
-			if ( $amount >= $min_donation_amount && $amount <= $max_donation_amount ) {
-				$cart_item_data['wcdp_donation_amount'] = $amount;
-				return $cart_item_data;
-			}
+		if ( ! WCDP_Form::is_donable( $product_id ) ) {
+			return $cart_item_data;
 		}
+
+		$amount = $this->stripe_extract_amount();
+		if ( WCDP_Form::check_donation_amount( $amount, (int) $product_id ) ) {
+			$cart_item_data['wcdp_donation_amount'] = $amount;
+		}
+
 		return $cart_item_data;
 	}
 
@@ -97,10 +97,19 @@ class WCDP_Express_Checkout {
 	 * @return array|int|string|void
 	 */
 	public function stripe_modify_get_selected_product_data( $value, $data ) {
-		$min_donation_amount = get_option( 'wcdp_min_amount', 3 );
-		$max_donation_amount = get_option( 'wcdp_max_amount', 50000 );
-		$amount              = $this->stripe_extract_amount();
-		if ( $amount >= $min_donation_amount && $amount <= $max_donation_amount ) {
+		if ( ! $data instanceof WC_Product ) {
+			return $value;
+		}
+
+		$product_id = $data->get_id();
+		$parent_id  = method_exists( $data, 'get_parent_id' ) ? $data->get_parent_id() : 0;
+		if ( ! WCDP_Form::is_donable( $product_id ) && ! WCDP_Form::is_donable( $parent_id ) ) {
+			return $value;
+		}
+
+		$donation_product_id = WCDP_Form::is_donable( $product_id ) ? $product_id : $parent_id;
+		$amount = $this->stripe_extract_amount();
+		if ( WCDP_Form::check_donation_amount( $amount, (int) $donation_product_id ) ) {
 			return $amount;
 		}
 		return $value;

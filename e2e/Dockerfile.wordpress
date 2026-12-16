@@ -1,0 +1,9 @@
+FROM wordpress:6.8.2-php8.3-apache
+
+RUN set -eux; \
+	apt-get update; \
+	apt-get install -y --no-install-recommends curl ca-certificates; \
+	rm -rf /var/lib/apt/lists/*; \
+	curl -fsSL -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar; \
+	chmod +x /usr/local/bin/wp; \
+	wp --info --allow-root >/dev/null

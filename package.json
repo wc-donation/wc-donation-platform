@@ -13,7 +13,13 @@
 		"lint:css": "wp-scripts lint-style",
 		"lint:js": "wp-scripts lint-js",
 		"start": "wp-scripts start",
-		"packages-update": "wp-scripts packages-update"
+		"packages-update": "wp-scripts packages-update",
+		"e2e:setup": "bash e2e/bin/setup.sh",
+		"e2e:reset": "bash e2e/bin/reset.sh",
+		"e2e:down": "docker compose -f e2e/docker-compose.yml down -v",
+		"test:e2e": "playwright test --config e2e/playwright.config.ts",
+		"test:e2e:headed": "playwright test --config e2e/playwright.config.ts --headed",
+		"test:e2e:ui": "playwright test --config e2e/playwright.config.ts --ui"
 	},
 	"dependencies": {
 		"@wordpress/block-editor": "^15.23.0",
@@ -22,6 +28,8 @@
 		"@wordpress/server-side-render": "^6.33.0"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.66.0",
+		"@types/node": "^22.20.8",
 		"@wordpress/scripts": "^37.3.0",
 		"terser": "5.51.4"
 	}

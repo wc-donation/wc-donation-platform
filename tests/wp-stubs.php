@@ -45,6 +45,7 @@ function wcdp_test_reset(): void {
 	$GLOBALS['wcdp_test_doing_ajax']      = false;
 	$GLOBALS['wcdp_test_human_diff']      = '3 weeks';
 	$GLOBALS['wcdp_test_current_user_can'] = true;
+	$GLOBALS['wcdp_test_nonce_valid'] = true;
 	$GLOBALS['wcdp_test_is_product']      = false;
 	$GLOBALS['wcdp_test_is_singular']     = false;
 	$GLOBALS['wcdp_test_queried_object_id'] = 0;
@@ -57,6 +58,7 @@ function wcdp_test_reset(): void {
 
 	$_GET    = array();
 	$_POST   = array();
+	$_REQUEST = array();
 	$_COOKIE = array();
 
 	$GLOBALS['wcdp_test_wc'] = new WCDP_Test_WC();
@@ -629,13 +631,13 @@ if (!function_exists('is_wp_error')) {
 
 if (!function_exists('check_ajax_referer')) {
 	function check_ajax_referer($action, $query_arg = false, $stop = true) {
-		return true;
+		return $GLOBALS['wcdp_test_nonce_valid'] ? 1 : false;
 	}
 }
 
 if (!function_exists('wp_verify_nonce')) {
 	function wp_verify_nonce($nonce, $action = -1) {
-		return 1;
+		return $GLOBALS['wcdp_test_nonce_valid'] ? 1 : false;
 	}
 }
 
@@ -926,6 +928,7 @@ if (!class_exists('WC_Product')) {
 		public $variation_min_price = '';
 		public $purchasable = true;
 		public $in_stock = true;
+		public $parent_id = 0;
 
 		public function get_price() {
 			return $this->price;
@@ -941,6 +944,9 @@ if (!class_exists('WC_Product')) {
 		}
 		public function get_id() {
 			return (int) $this->id;
+		}
+		public function get_parent_id() {
+			return (int) $this->parent_id;
 		}
 		public function is_purchasable() {
 			return (bool) $this->purchasable;

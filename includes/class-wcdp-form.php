@@ -45,6 +45,10 @@ class WCDP_Form
 			return esc_html__('This shortcode does not support AJAX calls.', 'wc-donation-platform');
 		}
 
+		if (!is_array($atts)) {
+			$atts = array();
+		}
+
 		return self::wcdp_donation_form($atts);
 	}
 
@@ -635,11 +639,19 @@ class WCDP_Form
 	 */
 	public function wcdp_checkout_donation_calculation()
 	{
-		if (!isset($_REQUEST['postid']) || !isset($_REQUEST['wcdp-donation-amount']) || !isset($_REQUEST['action']) || $_REQUEST['action'] !== 'wcdp_ajax_donation_calculation' || wp_doing_ajax()) {
+		if (!isset($_REQUEST['postid']) || !is_scalar($_REQUEST['postid']) || !isset($_REQUEST['wcdp-donation-amount']) || !isset($_REQUEST['action']) || $_REQUEST['action'] !== 'wcdp_ajax_donation_calculation' || wp_doing_ajax()) {
 			return;
 		}
-		$nonce = $_REQUEST['security'] ?? null;
-		if (wp_verify_nonce($nonce, 'wcdp_ajax_nonce' . sanitize_key($_REQUEST['postid'])) && !apply_filters('wcdp_skip_nonce_validation', false)) {
+
+		$post_id = sanitize_key((string) wp_unslash($_REQUEST['postid']));
+		$nonce = isset($_REQUEST['security']) && is_scalar($_REQUEST['security'])
+			? wp_unslash((string) $_REQUEST['security'])
+			: '';
+
+		if (
+			wp_verify_nonce($nonce, 'wcdp_ajax_nonce' . $post_id)
+			|| apply_filters('wcdp_skip_nonce_validation', false)
+		) {
 			$this->wcdp_add_to_cart();
 		}
 	}

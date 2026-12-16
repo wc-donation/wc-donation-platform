@@ -205,7 +205,14 @@ class WCDP_Product_Settings {
 	 * @param $update
 	 */
 	public function wcdp_save_post_product( $post_ID, $product, $update ) {
-		if ( ! isset( $_POST['_wpnonce'] ) ) {
+		if (
+			! isset( $_POST['_wpnonce'] )
+			|| ! is_scalar( $_POST['_wpnonce'] )
+			|| ! wp_verify_nonce( wp_unslash( (string) $_POST['_wpnonce'] ), 'update-post_' . $post_ID )
+			|| ! current_user_can( 'edit_post', $post_ID )
+			|| ! isset( $product->ID )
+			|| (int) $product->ID !== (int) $post_ID
+		) {
 			return;
 		}
 		update_post_meta(

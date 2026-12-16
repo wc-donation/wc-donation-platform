@@ -21,9 +21,15 @@ importers:
         specifier: ^6.33.0
         version: 6.33.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(postcss@8.5.35)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(stylelint@17.16.0(typescript@5.3.3))
     devDependencies:
+      '@playwright/test':
+        specifier: ^1.66.0
+        version: 1.66.0
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
       '@wordpress/scripts':
         specifier: ^37.3.0
-        version: 37.3.0(@playwright/test@1.63.0)(@types/eslint@9.6.1)(@types/node@26.6.12)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@wordpress/theme@5.1.0(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(jest@30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0))(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(type-fest@5.10.0)(typescript@5.3.3)(yauzl@2.10.0)
+        version: 37.3.0(@playwright/test@1.66.0)(@types/eslint@9.6.1)(@types/node@22.20.8)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@wordpress/theme@5.1.0(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(jest@30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0))(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(type-fest@5.10.0)(typescript@5.3.3)(yauzl@2.10.0)
       terser:
         specifier: 5.51.4
         version: 5.51.4
@@ -1365,8 +1371,8 @@ packages:
     resolution: {integrity: sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==}
     engines: {node: ^14.18.0 || >=16.0.0}
 
-  '@playwright/test@1.63.0':
-    resolution: {integrity: sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==}
+  '@playwright/test@1.66.0':
+    resolution: {integrity: sha512-P+EWb/ZNUIcVi5ohPAEZaNk1udV7Q+aW+AuQ4P2QKKOrU90AGjBL4TV0zZKNTON7KkEX6i7OQJisgwIqfozbAw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1820,6 +1826,9 @@ packages:
 
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
+
+  '@types/node@22.20.8':
+    resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
 
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
@@ -5655,13 +5664,13 @@ packages:
     resolution: {integrity: sha512-V9kOzaItwDgqlryhXysQsAXUEKi5O7kqWUaP3dXI7MLvkPqWWMb4wVb1QAtmEDCKI+XIAINsZoNKMFF7sZb1eg==}
     engines: {node: '>=16.0.0'}
 
-  playwright-core@1.63.0:
-    resolution: {integrity: sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg==}
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.63.0:
-    resolution: {integrity: sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==}
+  playwright@1.66.0:
+    resolution: {integrity: sha512-GG19jftmeefQi14e+ovv4xQP+ZSZubqV7ZMcszvP27vE9Ke2SX/RlwmToHvq+IWCTZnidHuEWgdG3j8tqgwTfg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -6846,6 +6855,9 @@ packages:
   unbox-primitive@1.1.0:
     resolution: {integrity: sha512-nWJ91DjeOkej/TA8pXQ3myruKpKEYgqvpw9lz4OPHj/NWFNluYrjbz9j01CJ8yKQd2g4jFoOkINCTW2I5LEEyw==}
     engines: {node: '>= 0.4'}
+
+  undici-types@6.21.0:
+    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
 
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
@@ -8886,9 +8898,9 @@ snapshots:
 
   '@pkgr/core@0.3.6': {}
 
-  '@playwright/test@1.63.0':
+  '@playwright/test@1.66.0':
     dependencies:
-      playwright: 1.63.0
+      playwright: 1.66.0
 
   '@pmmmwh/react-refresh-webpack-plugin@0.6.3(react-refresh@0.14.2)(type-fest@5.10.0)(webpack-dev-server@6.2.1)(webpack@5.113.0)':
     dependencies:
@@ -9269,20 +9281,20 @@ snapshots:
   '@types/body-parser@2.2.0':
     dependencies:
       '@types/connect': 3.4.38
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
 
   '@types/bonjour@3.5.13':
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
 
   '@types/connect-history-api-fallback@1.5.4':
     dependencies:
       '@types/express-serve-static-core': 5.1.4
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
 
   '@types/connect@3.4.38':
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
 
   '@types/debug@4.1.13':
     dependencies:
@@ -9298,7 +9310,7 @@ snapshots:
 
   '@types/express-serve-static-core@5.1.4':
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
       '@types/qs': 6.15.1
       '@types/range-parser': 1.2.7
       '@types/send': 1.2.1
@@ -9342,9 +9354,14 @@ snapshots:
 
   '@types/ms@2.1.0': {}
 
+  '@types/node@22.20.8':
+    dependencies:
+      undici-types: 6.21.0
+
   '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
+    optional: true
 
   '@types/normalize-package-data@2.4.4': {}
 
@@ -9370,7 +9387,7 @@ snapshots:
 
   '@types/send@1.2.1':
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
 
   '@types/serve-index@1.9.4':
     dependencies:
@@ -9379,7 +9396,7 @@ snapshots:
   '@types/serve-static@2.2.0':
     dependencies:
       '@types/http-errors': 2.0.5
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
 
   '@types/stack-utils@2.0.3':
     optional: true
@@ -9388,7 +9405,7 @@ snapshots:
 
   '@types/ws@8.18.2':
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
 
   '@types/yargs-parser@21.0.3':
     optional: true
@@ -10209,16 +10226,16 @@ snapshots:
       '@wordpress/deprecated': 5.3.0
       '@wordpress/private-apis': 3.3.0
 
-  '@wordpress/e2e-test-utils-playwright@3.4.0(@playwright/test@1.63.0)(@types/node@26.6.12)(yauzl@2.10.0)':
+  '@wordpress/e2e-test-utils-playwright@3.4.0(@playwright/test@1.66.0)(@types/node@22.20.8)(yauzl@2.10.0)':
     dependencies:
-      '@playwright/test': 1.63.0
+      '@playwright/test': 1.66.0
       change-case: 4.1.2
       get-port: 5.1.1
       lighthouse: 13.8.0(yauzl@2.10.0)
       mime: 3.0.0
       web-vitals: 4.2.4
     optionalDependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
     transitivePeerDependencies:
       - bufferutil
       - proxy-agent
@@ -10263,7 +10280,7 @@ snapshots:
 
   '@wordpress/escape-html@4.3.0': {}
 
-  '@wordpress/eslint-plugin@29.0.0(@types/eslint@9.6.1)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(jest@30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0))(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(typescript@5.3.3)(wp-prettier@3.9.6)':
+  '@wordpress/eslint-plugin@29.0.0(@types/eslint@9.6.1)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(jest@30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0))(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(typescript@5.3.3)(wp-prettier@3.9.6)':
     dependencies:
       '@eslint/compat': 2.1.1(eslint@10.17.0)
       '@vitest/eslint-plugin': 1.6.28(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3)
@@ -10274,7 +10291,7 @@ snapshots:
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
       eslint-import-resolver-typescript: 4.4.6(@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint-plugin-import@2.32.0)(eslint@10.17.0)
       eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint-import-resolver-typescript@4.4.6)(eslint@10.17.0)
-      eslint-plugin-jest: 29.17.5(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(jest@30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0))(typescript@5.3.3)
+      eslint-plugin-jest: 29.17.5(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(jest@30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0))(typescript@5.3.3)
       eslint-plugin-jsdoc: 64.5.4(eslint@10.17.0)(typescript@5.3.3)
       eslint-plugin-jsx-a11y: 6.10.2(eslint@10.17.0)
       eslint-plugin-playwright: 2.12.2(eslint@10.17.0)
@@ -10544,7 +10561,7 @@ snapshots:
       '@types/react': 18.3.27
       '@types/react-dom': 18.3.7(@types/react@18.3.27)
 
-  '@wordpress/scripts@37.3.0(@playwright/test@1.63.0)(@types/eslint@9.6.1)(@types/node@26.6.12)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@wordpress/theme@5.1.0(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(jest@30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0))(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(type-fest@5.10.0)(typescript@5.3.3)(yauzl@2.10.0)':
+  '@wordpress/scripts@37.3.0(@playwright/test@1.66.0)(@types/eslint@9.6.1)(@types/node@22.20.8)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@wordpress/theme@5.1.0(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(jest@30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0))(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(type-fest@5.10.0)(typescript@5.3.3)(yauzl@2.10.0)':
     dependencies:
       '@babel/core': 7.29.19
       '@pmmmwh/react-refresh-webpack-plugin': 0.6.3(react-refresh@0.14.2)(type-fest@5.10.0)(webpack-dev-server@6.2.1)(webpack@5.113.0)
@@ -10552,8 +10569,8 @@ snapshots:
       '@wordpress/babel-preset-default': 10.3.0
       '@wordpress/browserslist-config': 7.3.0
       '@wordpress/dependency-extraction-webpack-plugin': 7.3.0(webpack@5.113.0)
-      '@wordpress/e2e-test-utils-playwright': 3.4.0(@playwright/test@1.63.0)(@types/node@26.6.12)(yauzl@2.10.0)
-      '@wordpress/eslint-plugin': 29.0.0(@types/eslint@9.6.1)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(jest@30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0))(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(typescript@5.3.3)(wp-prettier@3.9.6)
+      '@wordpress/e2e-test-utils-playwright': 3.4.0(@playwright/test@1.66.0)(@types/node@22.20.8)(yauzl@2.10.0)
+      '@wordpress/eslint-plugin': 29.0.0(@types/eslint@9.6.1)(@types/react-dom@18.3.7(@types/react@18.3.27))(@types/react@18.3.27)(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(jest@30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0))(react-dom@18.3.1(react@19.3.1))(react@19.3.1)(typescript@5.3.3)(wp-prettier@3.9.6)
       '@wordpress/npm-package-json-lint-config': 6.3.0(npm-package-json-lint@6.4.0(typescript@5.3.3))
       '@wordpress/postcss-plugins-preset': 6.3.0(postcss@8.5.35)
       '@wordpress/prettier-config': 5.3.0(wp-prettier@3.9.6)
@@ -10598,8 +10615,8 @@ snapshots:
       webpack-cli: 5.1.4(webpack-bundle-analyzer@4.10.2)(webpack-dev-server@6.2.1)(webpack@5.113.0)
       webpack-dev-server: 6.2.1(webpack-cli@5.1.4)(webpack@5.113.0)
     optionalDependencies:
-      '@playwright/test': 1.63.0
-      jest: 30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0)
+      '@playwright/test': 1.66.0
+      jest: 30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'
@@ -11427,7 +11444,7 @@ snapshots:
 
   chrome-launcher@1.2.3:
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
       escape-string-regexp: 4.0.0
       is-wsl: 2.2.0
       lighthouse-logger: 2.0.2
@@ -12116,13 +12133,13 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-jest@29.17.5(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(jest@30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0))(typescript@5.3.3):
+  eslint-plugin-jest@29.17.5(@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(jest@30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0))(typescript@5.3.3):
     dependencies:
       '@typescript-eslint/utils': 8.75.0(eslint@10.17.0)(typescript@5.3.3)
       eslint: 10.17.0
     optionalDependencies:
       '@typescript-eslint/eslint-plugin': 8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@5.3.3))(eslint@10.17.0)(typescript@5.3.3)
-      jest: 30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0)
+      jest: 30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0)
       typescript: 5.3.3
     transitivePeerDependencies:
       - '@typescript/native'
@@ -13056,7 +13073,7 @@ snapshots:
       - supports-color
     optional: true
 
-  jest-cli@30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0):
+  jest-cli@30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0):
     dependencies:
       '@jest/core': 30.5.2(babel-plugin-macros@3.1.0)
       '@jest/test-result': 30.5.2
@@ -13064,7 +13081,7 @@ snapshots:
       chalk: 4.1.2
       exit-x: 0.2.2
       import-local: 3.2.0
-      jest-config: 30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0)
+      jest-config: 30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0)
       jest-util: 30.5.1
       jest-validate: 30.5.1
       yargs: 17.7.3
@@ -13074,6 +13091,38 @@ snapshots:
       - esbuild-register
       - supports-color
       - ts-node
+    optional: true
+
+  jest-config@30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0):
+    dependencies:
+      '@babel/core': 7.29.19
+      '@jest/get-type': 30.5.0
+      '@jest/pattern': 30.5.0
+      '@jest/test-sequencer': 30.5.2
+      '@jest/types': 30.5.1
+      babel-jest: 30.5.2(@babel/core@7.29.19)
+      chalk: 4.1.2
+      ci-info: 4.5.0
+      deepmerge: 4.3.1
+      glob: 13.0.7
+      graceful-fs: 4.2.12
+      jest-circus: 30.5.2(babel-plugin-macros@3.1.0)
+      jest-docblock: 30.5.0
+      jest-environment-node: 30.5.2
+      jest-regex-util: 30.5.0
+      jest-resolve: 30.5.1
+      jest-runner: 30.5.2
+      jest-util: 30.5.1
+      jest-validate: 30.5.1
+      parse-json: 5.2.0
+      pretty-format: 30.5.1
+      slash: 3.0.0
+      strip-json-comments: 3.1.1
+    optionalDependencies:
+      '@types/node': 22.20.8
+    transitivePeerDependencies:
+      - babel-plugin-macros
+      - supports-color
     optional: true
 
   jest-config@30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0):
@@ -13333,7 +13382,7 @@ snapshots:
 
   jest-worker@27.5.1:
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
@@ -13346,12 +13395,12 @@ snapshots:
       supports-color: 8.1.1
     optional: true
 
-  jest@30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0):
+  jest@30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0):
     dependencies:
       '@jest/core': 30.5.2(babel-plugin-macros@3.1.0)
       '@jest/types': 30.5.1
       import-local: 3.2.0
-      jest-cli: 30.5.2(@types/node@26.6.12)(babel-plugin-macros@3.1.0)
+      jest-cli: 30.5.2(@types/node@22.20.8)(babel-plugin-macros@3.1.0)
     transitivePeerDependencies:
       - '@types/node'
       - babel-plugin-macros
@@ -14252,11 +14301,11 @@ snapshots:
       pvutils: 1.2.0
       tslib: 2.9.1
 
-  playwright-core@1.63.0: {}
+  playwright-core@1.66.0: {}
 
-  playwright@1.63.0:
+  playwright@1.66.0:
     dependencies:
-      playwright-core: 1.63.0
+      playwright-core: 1.66.0
 
   plur@4.0.0:
     dependencies:
@@ -15050,7 +15099,7 @@ snapshots:
 
   speedline-core@1.4.3:
     dependencies:
-      '@types/node': 26.6.12
+      '@types/node': 22.20.8
       image-ssim: 0.2.0
       jpeg-js: 0.4.4
 
@@ -15493,7 +15542,10 @@ snapshots:
       has-symbols: 1.1.0
       which-boxed-primitive: 1.1.1
 
-  undici-types@8.9.0: {}
+  undici-types@6.21.0: {}
+
+  undici-types@8.9.0:
+    optional: true
 
   unicode-canonical-property-names-ecmascript@2.0.1: {}
 

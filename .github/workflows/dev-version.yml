@@ -41,6 +41,7 @@ jobs:
                     --exclude 'pnpm-lock.yaml'  \
                     --exclude '.idea/*'  \
                     --exclude 'result/*'  \
+                    --exclude 'e2e/*'  \
                     --exclude '.git/*'  \
                     --exclude 'docs/'  \
                     --exclude 'tests/'  \

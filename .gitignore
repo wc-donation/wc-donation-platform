@@ -15,6 +15,12 @@ coverage
 # PHPUnit cache
 .phpunit.cache/
 
+# Playwright / e2e runtime state
+e2e/.state/
+e2e/.auth/
+e2e/.artifacts/
+test-results/
+
 # Compiled binary addons (https://nodejs.org/api/addons.html)
 includes/build/Release
 

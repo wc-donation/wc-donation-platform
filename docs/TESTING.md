@@ -44,14 +44,26 @@ tests/
 ├── phpunit.xml.dist   # PHPUnit configuration
 └── Unit/
     ├── CartOrderDetectionTest.php
+    ├── DonationUpsellsCalcTest.php
     ├── DonationUpsellsTypesTest.php
+    ├── ExpressCheckoutTest.php
+    ├── FeeRecoveryTest.php
     ├── FormAmountTest.php
+    ├── FormCheckoutCalculationTest.php
     ├── FormDefaultPriceTest.php
     ├── FormFieldsetTest.php
+    ├── FormRenderTest.php
     ├── FormSourceTest.php
+    ├── HooksContextTest.php
     ├── HooksTemplateTest.php
     ├── IntegratorTest.php
-    └── ProgressTimeTest.php
+    ├── LeaderboardTest.php
+    ├── ProductSettingsTest.php
+    ├── ProgressAnalyticsWarningTest.php
+    ├── ProgressTimeTest.php
+    ├── SettingsNavigationTest.php
+    ├── SubscriptionsTest.php
+    └── SubscriptionsForWooCommerceTest.php
 ```
 
 ## What is covered
@@ -67,6 +79,11 @@ tests/
 | Payment-gateway integrator | `IntegratorTest.php` | Tiny-cart-total and needs-payment guards |
 | Fieldset rendering | `FormFieldsetTest.php` | Markup, ids, `required` behavior, checked state |
 | Default price | `FormDefaultPriceTest.php` | Simple vs variable product price resolution |
+| Checkout calculation | `FormCheckoutCalculationTest.php` | Nonce acceptance/bypass, rejection, malformed product IDs, test request-state isolation |
+| Product donation settings | `ProductSettingsTest.php` | Layout and amount selection, amount sorting, fundraising metadata, nonce and capability checks when saving donable state |
+| Subscriptions for WooCommerce | `SubscriptionsForWooCommerceTest.php` | Recurring-price validation, cart price, subscription template selection and theme override preservation |
+| Express checkout | `ExpressCheckoutTest.php` | Donation-only price overrides, parent variation donation products, and malformed amount rejection |
+| WooCommerce Subscriptions | `SubscriptionsTest.php` | One-time vs recurring donation detection, parent product handling, switching restrictions, and donor-facing labels |
 
 ## How the stubs work
 
@@ -77,7 +94,7 @@ Every stub is guarded by `function_exists()` / `class_exists()`, so the file can
 also be loaded next to a real WordPress bootstrap later.
 
 `WCDP_TestCase::setUp()` calls `wcdp_test_reset()` before every test, so options,
-post meta, filters, transients and cookies never leak between tests. Helpers such
+post meta, filters, transients, cookies and request superglobals never leak between tests. Helpers such
 as `wcdp_test_set_option()`, `wcdp_test_set_post_meta()` and
 `wcdp_test_set_cart()` keep tests short.
 

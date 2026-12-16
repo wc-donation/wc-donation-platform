@@ -62,9 +62,10 @@ class WCDP_Subscriptions_For_WooCommerce {
 		if ( false === strpos( $default_path, 'subscriptions-for-woocommerce' ) ) {
 			return $template;
 		}
-		// Return if the template has been overwritten in yourtheme/woocommerce/XXX
-		// Checks if it's woocommerce/ or templates/ as before $template_name
-		if ( $template[ strlen( $template ) - strlen( $template_name ) - 2 ] === 'e' ) {
+		// Preserve a theme's WooCommerce template override.
+		$normalized_template = str_replace( '\\', '/', $template );
+		$theme_template      = '/woocommerce/' . ltrim( $template_name, '/' );
+		if ( '' !== $template_name && str_ends_with( $normalized_template, $theme_template ) ) {
 			return $template;
 		}
 		$path = WCDP_DIR . 'includes/integrations/subscriptions-for-woocommerce/templates/';

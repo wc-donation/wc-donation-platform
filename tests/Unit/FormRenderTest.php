@@ -29,6 +29,13 @@ class FormRenderTest extends WCDP_TestCase
 		$this->assertStringContainsString('Invalid shortcode attribute', $html);
 	}
 
+	public function test_shortcode_callback_handles_non_array_attributes(): void
+	{
+		$html = WCDP_Form::wcdp_donation_form_shortcode('invalid attributes');
+
+		$this->assertStringContainsString('Invalid shortcode attribute', $html);
+	}
+
 	public function test_fieldset_checks_matching_scalar_request_value(): void
 	{
 		$_REQUEST['wcdp_products'] = '5';
