@@ -169,7 +169,8 @@ If you want to disable the wording changes applied by Donation Platform for WooC
 Active development of Donation Platform for WooCommerce: Fundraising & Donation Management is handled [on GitHub](https://github.com/wc-donation/wc-donation-platform/).
 
 = 1.5.2 2026-12-16 =
-this release contains a security fix. Thanks to Kanokwut Thanadkarn for the responsible disclosure.
+This release contains a security fix. Thanks to Kanokwut Thanadkarn for the responsible disclosure.
+
 feat: add a tabbed settings interface for General, Fee Recovery, Donation Upsells, Leaderboard, and Design settings
 feat: add wcdp_overlay_steps support for injected donation form steps
 feat: add wcdp_multiple_in_cart filter
