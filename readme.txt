@@ -168,6 +168,22 @@ If you want to disable the wording changes applied by Donation Platform for WooC
 == Changelog ==
 Active development of Donation Platform for WooCommerce: Fundraising & Donation Management is handled [on GitHub](https://github.com/wc-donation/wc-donation-platform/).
 
+= 1.5.2 2026-12-16 =
+this release contains a security fix. Thanks to Kanokwut Thanadkarn for the responsible disclosure.
+feat: add a tabbed settings interface for General, Fee Recovery, Donation Upsells, Leaderboard, and Design settings
+feat: add wcdp_overlay_steps support for injected donation form steps
+feat: add wcdp_multiple_in_cart filter
+feat: improve donation source tracking and allow sources to be passed with the wcdp_source URL parameter
+tweak: improve donation form layout, variation button sizing, and injected step navigation
+tweak: improve contextual donation overrides and prevent donation settings from leaking into regular store contexts
+fix: prevent the donation form from auto-submitting when page-load validation errors are present
+fix: make input field validation trigger reliably
+fix: harden source sanitization and variation attribute handling
+fix: prevent duplicate fee recovery checkboxes in custom and standard checkout templates
+fix: hide donation quantities only for donation products
+fix: improve fee recovery, settings, leaderboard, progress, express checkout, and subscription handling
+dev: add unit and end-to-end test coverage for donation forms, settings, upsells, checkout, and integrations
+
 = 1.5.1 2026-11-08 =
 feat: add Style 7 (2 steps, no header)
 feat: add Style 8 (2 steps, banner header)

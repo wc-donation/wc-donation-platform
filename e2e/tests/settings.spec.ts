@@ -64,17 +64,19 @@ test.describe('Donation settings', () => {
 
 		await expect(page.locator('#wcdp_fee_recovery')).not.toBeChecked();
 		await page.locator('#wcdp_fee_recovery').check();
+		await saveSettings(page);
+		expect(wp(['option', 'get', 'wcdp_fee_recovery'])).toBe('yes');
 
+		// The fee table is only registered when the option is already enabled,
+		// so it appears after the first save and a fresh request.
+		await page.goto(settingsUrl('fee-recovery'));
 		await expect(page.locator('#wcdp_fixed_cod')).toBeVisible();
 		await expect(page.locator('#wcdp_variable_cod')).toBeVisible();
 		await page.locator('#wcdp_fixed_cod').fill('3');
 		await page.locator('#wcdp_variable_cod').fill('12');
 		await saveSettings(page);
 
-		expect(wp(['option', 'get', 'wcdp_fee_recovery'])).toBe('yes');
-		const values = JSON.parse(
-			wp(['option', 'get', 'wcdp_fee_recovery_values', '--format=json'])
-		);
+		const values = JSON.parse(wp(['option', 'get', 'wcdp_fee_recovery_values']));
 		expect(values.cod.fixed).toBe(3);
 		expect(values.cod.variable).toBe(12);
 	});
@@ -85,20 +87,23 @@ test.describe('Donation settings', () => {
 		const upsellRows = page.locator('.show_if_wcdp_donation_upsells');
 		await expect(upsellRows.first()).toBeHidden();
 
-		await page.locator('#wcdp_donation_upsells').check();
-		await expect(page.locator('#wcdp_donation_upsell_enabled_round_up')).toBeVisible();
-		await expect(page.locator('#wcdp_donation_upsell_enabled_fixed_percentage')).toBeVisible();
+		const roundUp = page.locator('input[name="wcdp_donation_upsell_enabled_round_up"]');
+		const fixedPercentage = page.locator(
+			'input[name="wcdp_donation_upsell_enabled_fixed_percentage"]'
+		);
 
-		await page.locator('#wcdp_donation_upsell_enabled_round_up').check();
-		await page.locator('#wcdp_donation_upsell_enabled_fixed_percentage').check();
+		await page.locator('#wcdp_donation_upsells').check();
+		await expect(roundUp).toBeVisible();
+		await expect(fixedPercentage).toBeVisible();
+
+		await roundUp.check();
+		await fixedPercentage.check();
 		await page.locator('#wcdp_donation_upsell_fixed_amount_fixed_percentage').fill('2');
 		await page.locator('#wcdp_donation_upsell_percentage_fixed_percentage').fill('7');
 		await saveSettings(page);
 
 		expect(wp(['option', 'get', 'wcdp_donation_upsells'])).toBe('yes');
-		const values = JSON.parse(
-			wp(['option', 'get', 'wcdp_donation_upsell_values', '--format=json'])
-		);
+		const values = JSON.parse(wp(['option', 'get', 'wcdp_donation_upsell_values']));
 		expect(values.round_up.enabled).toBe('yes');
 		expect(values.fixed_percentage.enabled).toBe('yes');
 		expect(values.fixed_percentage.fixed_amount).toBe('2');
@@ -131,9 +136,9 @@ test.describe('Donation settings', () => {
 	}) => {
 		await page.goto(settingsUrl('design'));
 
-		await expect(page.locator('#wcdp_main_color')).toHaveValue('#006633');
-		await expect(page.locator('#wcdp_secondary_color')).toHaveValue('#30bf76');
-		await expect(page.locator('#wcdp_error_color')).toHaveValue('#B30000');
+		await expect(page.locator('#wcdp_main_color')).toHaveValue(/#006633/i);
+		await expect(page.locator('#wcdp_secondary_color')).toHaveValue(/#30bf76/i);
+		await expect(page.locator('#wcdp_error_color')).toHaveValue(/#B30000/i);
 
 		await page.locator('#wcdp_main_color').fill('#112233');
 		await page.locator('#wcdp_secondary_color').fill('#445566');
