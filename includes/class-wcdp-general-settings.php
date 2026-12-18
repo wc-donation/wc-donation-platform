@@ -12,7 +12,11 @@ class WCDP_General_Settings
 	 */
 	public function __construct()
 	{
-		$this->register_settings_tabs();
+		if (did_action('init')) {
+			$this->register_settings_tabs();
+		} else {
+			add_action('init', array($this, 'register_settings_tabs'), 1);
+		}
 
 		add_filter('woocommerce_settings_tabs_array', array($this, 'add_settings_tab'), 50);
 		add_action('woocommerce_settings_tabs_wc-donation-platform', array($this, 'settings_tab'));
@@ -56,14 +60,14 @@ class WCDP_General_Settings
 	 *
 	 * @return void
 	 */
-	private function register_settings_tabs(): void
+	public function register_settings_tabs(): void
 	{
 		$navigation = WCDP_Settings_Navigation::instance();
-		$navigation->register_tab('general', __('General', 'wc-donation-platform'), array($this, 'get_general_settings'));
-		$navigation->register_tab('fee-recovery', __('Fee Recovery', 'wc-donation-platform'), array($this, 'get_fee_recovery_settings'));
-		$navigation->register_tab('donation-upsells', __('Donation Upsells', 'wc-donation-platform'), array($this, 'get_donation_upsells_settings'));
-		$navigation->register_tab('leaderboard', __('Leaderboard', 'wc-donation-platform'), array($this, 'get_leaderboard_settings'));
-		$navigation->register_tab('design', __('Design', 'wc-donation-platform'), array($this, 'get_design_settings'));
+		$navigation->register_tab('general', __('General', 'wc-donation-platform'), array($this, 'get_general_settings'), array('priority' => 5));
+		$navigation->register_tab('fee-recovery', __('Fee Recovery', 'wc-donation-platform'), array($this, 'get_fee_recovery_settings'), array('priority' => 5));
+		$navigation->register_tab('donation-upsells', __('Donation Upsells', 'wc-donation-platform'), array($this, 'get_donation_upsells_settings'), array('priority' => 5));
+		$navigation->register_tab('leaderboard', __('Leaderboard', 'wc-donation-platform'), array($this, 'get_leaderboard_settings'), array('priority' => 5));
+		$navigation->register_tab('design', __('Design', 'wc-donation-platform'), array($this, 'get_design_settings'), array('priority' => 5));
 	}
 
 	/**
