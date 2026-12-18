@@ -3,9 +3,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { test as base, expect, type Page } from '@playwright/test';
 
-const e2eDir = path.join(__dirname, '..');
-const stateDir = path.join(e2eDir, '.state');
-export const ADMIN_STATE = path.join(e2eDir, '.auth', 'admin.json');
+const e2eDir = path.join( __dirname, '..' );
+const stateDir = path.join( e2eDir, '.state' );
+export const ADMIN_STATE = path.join( e2eDir, '.auth', 'admin.json' );
 
 export interface FixtureProduct {
 	id: number;
@@ -73,18 +73,18 @@ let cachedFixtures: Fixtures | undefined;
 let cachedConfig: E2EConfig | undefined;
 
 export function getConfig(): E2EConfig {
-	if (!cachedConfig) {
+	if ( ! cachedConfig ) {
 		cachedConfig = JSON.parse(
-			fs.readFileSync(path.join(stateDir, 'config.json'), 'utf8')
+			fs.readFileSync( path.join( stateDir, 'config.json' ), 'utf8' )
 		) as E2EConfig;
 	}
 	return cachedConfig;
 }
 
 export function getFixtures(): Fixtures {
-	if (!cachedFixtures) {
+	if ( ! cachedFixtures ) {
 		cachedFixtures = JSON.parse(
-			fs.readFileSync(path.join(stateDir, 'fixtures.json'), 'utf8')
+			fs.readFileSync( path.join( stateDir, 'fixtures.json' ), 'utf8' )
 		) as Fixtures;
 	}
 	return cachedFixtures;
@@ -92,8 +92,9 @@ export function getFixtures(): Fixtures {
 
 /**
  * Run a WP-CLI command inside the WordPress container.
+ * @param args
  */
-export function wp(args: string[]): string {
+export function wp( args: string[] ): string {
 	const config = getConfig();
 	return execFileSync(
 		'docker',
@@ -109,7 +110,7 @@ export function wp(args: string[]): string {
 			'WP_CLI_CACHE_DIR=/tmp/wp-cli-cache',
 			'wordpress',
 			'wp',
-			`--path=${config.wpPath}`,
+			`--path=${ config.wpPath }`,
 			...args,
 		],
 		{
@@ -119,39 +120,49 @@ export function wp(args: string[]): string {
 	).trim();
 }
 
-export function wpEval(code: string): string {
-	return wp(['eval', code]);
+export function wpEval( code: string ): string {
+	return wp( [ 'eval', code ] );
 }
 
-export function setOption(name: string, value: string | number | boolean | object): void {
-	if (typeof value === 'object') {
-		wp(['option', 'update', name, JSON.stringify(value), '--format=json']);
+export function setOption(
+	name: string,
+	value: string | number | boolean | object
+): void {
+	// WCDP stores JSON options as strings (wp_json_encode) and decodes them with
+	// json_decode(). Do not pass --format=json here, because WP-CLI would store a
+	// serialized PHP array instead of the JSON string the plugin expects.
+	if ( typeof value === 'object' ) {
+		wp( [ 'option', 'update', name, JSON.stringify( value ) ] );
 		return;
 	}
-	wp(['option', 'update', name, String(value)]);
+	wp( [ 'option', 'update', name, String( value ) ] );
 }
 
-export function setProductMeta(productId: number, key: string, value: string): void {
-	wp(['post', 'meta', 'update', String(productId), key, value]);
+export function setProductMeta(
+	productId: number,
+	key: string,
+	value: string
+): void {
+	wp( [ 'post', 'meta', 'update', String( productId ), key, value ] );
 }
 
-export function deleteProductMeta(productId: number, key: string): void {
+export function deleteProductMeta( productId: number, key: string ): void {
 	try {
-		wp(['post', 'meta', 'delete', String(productId), key]);
+		wp( [ 'post', 'meta', 'delete', String( productId ), key ] );
 	} catch {
 		// Already gone.
 	}
 }
 
 export function resetWcdpOptions(): void {
-	wp([
+	wp( [
 		'eval-file',
 		'wp-content/plugins/wc-donation-platform/e2e/setup/reset-options.php',
-	]);
+	] );
 }
 
 export function clearWcdpCache(): void {
-	wpEval('WCDP_General_Settings::clear_cached_data();');
+	wpEval( 'WCDP_General_Settings::clear_cached_data();' );
 }
 
 export interface OrderSnapshot {
@@ -168,14 +179,15 @@ export interface OrderSnapshot {
 
 /**
  * Return the newest order for a billing e-mail address, plus donation metadata.
+ * @param email
  */
-export function getLatestOrderForEmail(email: string): OrderSnapshot | null {
+export function getLatestOrderForEmail( email: string ): OrderSnapshot | null {
 	const code = `
 		$orders = wc_get_orders(array(
 			'limit' => 1,
 			'orderby' => 'date',
 			'order' => 'DESC',
-			'billing_email' => ${JSON.stringify(email)},
+			'billing_email' => ${ JSON.stringify( email ) },
 			'return' => 'objects',
 		));
 		if (empty($orders)) {
@@ -204,87 +216,159 @@ export function getLatestOrderForEmail(email: string): OrderSnapshot | null {
 			'source' => (string) $order->get_meta('_wcdp_source'),
 		));
 	`;
-	const output = wpEval(code);
-	return output === 'null' ? null : (JSON.parse(output) as OrderSnapshot);
+	const output = wpEval( code );
+	return output === 'null' ? null : ( JSON.parse( output ) as OrderSnapshot );
 }
 
-export function uniqueEmail(prefix = 'e2e'): string {
-	return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}@example.com`;
+export function uniqueEmail( prefix = 'e2e' ): string {
+	return `${ prefix }-${ Date.now() }-${ Math.floor( Math.random() * 10000 ) }@example.com`;
 }
 
-export const test = base.extend<{ fixtures: Fixtures }>({
-	fixtures: async ({}, use) => {
-		await use(getFixtures());
+export const test = base.extend< { fixtures: Fixtures } >( {
+	// Playwright fixtures use a `use` callback, not the React hook.
+	fixtures: async ( {}, use ) => {
+		// eslint-disable-next-line react-hooks/rules-of-hooks
+		await use( getFixtures() );
 	},
-});
+} );
 
-test.beforeEach(async () => {
+test.beforeEach( async () => {
 	resetWcdpOptions();
-});
+} );
 
-export const adminTest = test.extend({});
-adminTest.use({ storageState: ADMIN_STATE });
+export const adminTest = test.extend( {} );
+
+/**
+ * Navigate to an admin URL, logging in first if WordPress redirected us to the
+ * login screen. This keeps admin specs independent of session timing.
+ * @param page
+ * @param adminPath
+ */
+export async function gotoAdmin(
+	page: Page,
+	adminPath: string
+): Promise< void > {
+	await page.goto( adminPath );
+
+	for ( let attempt = 0; attempt < 2; attempt++ ) {
+		if ( ! page.url().includes( 'wp-login.php' ) ) {
+			return;
+		}
+
+		const config = getConfig();
+		await page.locator( '#user_login' ).fill( config.adminUser );
+		await page.locator( '#user_pass' ).fill( config.adminPassword );
+		await Promise.all( [
+			page.waitForURL( /\/wp-admin\//, { timeout: 30_000 } ),
+			page.locator( '#wp-submit' ).click(),
+		] );
+		await page.goto( adminPath );
+	}
+
+	if ( page.url().includes( 'wp-login.php' ) ) {
+		throw new Error(
+			`Unable to authenticate for admin URL: ${ adminPath }`
+		);
+	}
+}
 
 export { expect };
 
 /**
  * Wait until WooCommerce checkout has finished its initial order-review refresh.
+ * @param page
  */
-export async function waitForCheckoutReady(page: Page): Promise<void> {
-	await expect(page.locator('form.checkout')).toBeVisible();
-	await expect(page.locator('#place_order')).toBeVisible();
-	await page.waitForLoadState('networkidle');
+export async function waitForCheckoutReady( page: Page ): Promise< void > {
+	await expect( page.locator( 'form.checkout' ) ).toBeVisible();
+	await page.waitForLoadState( 'networkidle' );
 }
 
 /**
  * Set a select's value and dispatch the change event even when SelectWoo has
  * hidden the native element.
+ * @param page
+ * @param selector
+ * @param value
  */
-export async function setNativeSelect(page: Page, selector: string, value: string): Promise<void> {
-	const locator = page.locator(selector);
-	if ((await locator.count()) === 0) {
+export async function setNativeSelect(
+	page: Page,
+	selector: string,
+	value: string
+): Promise< void > {
+	const locator = page.locator( selector );
+	if ( ( await locator.count() ) === 0 ) {
 		return;
 	}
-	await locator.first().evaluate((element, nextValue) => {
+	await locator.first().evaluate( ( element, nextValue ) => {
 		const select = element as HTMLSelectElement;
 		select.value = nextValue;
-		select.dispatchEvent(new Event('input', { bubbles: true }));
-		select.dispatchEvent(new Event('change', { bubbles: true }));
-	}, value);
+		select.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		select.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	}, value );
 }
 
 /**
  * Add a donation by using the product page's style-4 form. This mirrors the
  * shortest real donor path: choose an amount, press Donate, land on checkout.
+ * @param page
+ * @param productUrl
+ * @param amount
  */
 export async function addDonationViaProductPage(
 	page: Page,
 	productUrl: string,
 	amount: number | string
-): Promise<void> {
-	await page.goto(productUrl);
-	const form = page.locator('.wcdp-form').first();
-	await expect(form).toBeVisible();
+): Promise< void > {
+	for ( let attempt = 0; attempt < 2; attempt++ ) {
+		await page.goto( productUrl );
+		const form = page.locator( '.wcdp-form' ).first();
+		await expect( form ).toBeVisible();
 
-	const amountInput = form.locator('input[name="wcdp-donation-amount"]').first();
-	await amountInput.fill(String(amount));
+		const amountInput = form
+			.locator( 'input[name="wcdp-donation-amount"]' )
+			.first();
+		await amountInput.fill( String( amount ) );
 
-	await form.locator('button.wcdp-button.wcdp-right').first().click();
-	await page.waitForLoadState('domcontentloaded');
-	await waitForCheckoutReady(page);
+		await form.locator( 'button.wcdp-button.wcdp-right' ).first().click();
+		await page.waitForLoadState( 'domcontentloaded' );
+		await waitForCheckoutReady( page );
+
+		const total = await getOrderTotalText( page ).catch( () => '' );
+		if ( parseMoney( total ) > 0 ) {
+			return;
+		}
+	}
+
+	throw new Error( 'Donation was not added to the cart after two attempts' );
 }
 
 /**
  * Add a non-donation product to the cart through WooCommerce's add-to-cart URL.
+ * @param page
+ * @param productId
+ * @param quantity
  */
 export async function addRegularProductToCart(
 	page: Page,
 	productId: number,
 	quantity = 1
-): Promise<void> {
-	await page.goto(`/?add-to-cart=${productId}&quantity=${quantity}`);
-	await page.goto(getFixtures().urls.checkout);
-	await waitForCheckoutReady(page);
+): Promise< void > {
+	for ( let attempt = 0; attempt < 2; attempt++ ) {
+		await page.goto(
+			`/?add-to-cart=${ productId }&quantity=${ quantity }`
+		);
+		await page.goto( getFixtures().urls.checkout );
+		await waitForCheckoutReady( page );
+
+		const total = await getOrderTotalText( page ).catch( () => '' );
+		if ( parseMoney( total ) > 0 ) {
+			return;
+		}
+	}
+
+	throw new Error(
+		'Regular product was not added to the cart after two attempts'
+	);
 }
 
 export interface CheckoutDetails {
@@ -300,54 +384,67 @@ export interface CheckoutDetails {
 export async function fillCheckoutDetails(
 	page: Page,
 	details: CheckoutDetails
-): Promise<void> {
-	await page.locator('#billing_first_name').fill(details.firstName ?? 'Test');
-	await page.locator('#billing_last_name').fill(details.lastName ?? 'Donor');
-	await page.locator('#billing_address_1').fill(details.address ?? '1 Test Street');
-	await page.locator('#billing_city').fill(details.city ?? 'Testville');
-	await page.locator('#billing_postcode').fill(details.postcode ?? '90210');
-	await page.locator('#billing_phone').fill(details.phone ?? '555-0100');
-	await page.locator('#billing_email').fill(details.email);
+): Promise< void > {
+	await page
+		.locator( '#billing_first_name' )
+		.fill( details.firstName ?? 'Test' );
+	await page
+		.locator( '#billing_last_name' )
+		.fill( details.lastName ?? 'Donor' );
+	await page
+		.locator( '#billing_address_1' )
+		.fill( details.address ?? '1 Test Street' );
+	await page.locator( '#billing_city' ).fill( details.city ?? 'Testville' );
+	await page
+		.locator( '#billing_postcode' )
+		.fill( details.postcode ?? '90210' );
+	await page.locator( '#billing_phone' ).fill( details.phone ?? '555-0100' );
+	await page.locator( '#billing_email' ).fill( details.email );
 
-	await setNativeSelect(page, '#billing_country', 'US');
-	await page.waitForTimeout(400);
-	await setNativeSelect(page, '#billing_state', 'CA');
+	await setNativeSelect( page, '#billing_country', 'US' );
+	await page.waitForTimeout( 400 );
+	await setNativeSelect( page, '#billing_state', 'CA' );
 
 	// Allow WooCommerce's update_checkout request to settle.
-	await page.waitForLoadState('networkidle');
-	await page.waitForTimeout(500);
+	await page.waitForLoadState( 'networkidle' );
+	await page.waitForTimeout( 500 );
 }
 
 /**
  * Select Cash on Delivery and place the order.
+ * @param page
  */
-export async function placeOrder(page: Page): Promise<void> {
-	const cod = page.locator('#payment_method_cod');
-	if (await cod.count()) {
+export async function placeOrder( page: Page ): Promise< void > {
+	const cod = page.locator( '#payment_method_cod' );
+	if ( await cod.count() ) {
 		await cod.check();
 	}
 
-	await Promise.all([
-		page.waitForURL(/order-received/, { timeout: 60_000 }),
-		page.locator('#place_order').click(),
-	]);
+	await Promise.all( [
+		page.waitForURL( /order-received/, { timeout: 60_000 } ),
+		page.locator( '#place_order' ).click(),
+	] );
 
-	await expect(page.locator('.woocommerce-order')).toBeVisible();
+	await expect( page.locator( 'h1' ) ).toContainText(
+		/Order received|Donation received/
+	);
 }
 
 /**
  * Parse a WooCommerce formatted amount such as "$24.00" into a number.
+ * @param text
  */
-export function parseMoney(text: string): number {
-	const normalized = text.replace(/[^0-9.,-]/g, '').replace(/,/g, '');
-	return Number.parseFloat(normalized);
+export function parseMoney( text: string ): number {
+	const normalized = text.replace( /[^0-9.,-]/g, '' ).replace( /,/g, '' );
+	return Number.parseFloat( normalized );
 }
 
 /**
  * Return the text of the order review total.
+ * @param page
  */
-export async function getOrderTotalText(page: Page): Promise<string> {
-	const row = page.locator('.order-total .amount').last();
-	await expect(row).toBeVisible();
-	return (await row.textContent()) ?? '';
+export async function getOrderTotalText( page: Page ): Promise< string > {
+	const row = page.locator( '.order-total .amount' ).last();
+	await expect( row ).toBeVisible();
+	return ( await row.textContent() ) ?? '';
 }

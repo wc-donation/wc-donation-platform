@@ -81,7 +81,7 @@ class WCDP_Fee_Recovery {
 			return;
 		}
 
-		$fees = json_decode( get_option( 'wcdp_fee_recovery_values', '{}' ), true );
+		$fees = $this->get_fee_values();
 		if ( ! isset( $fees[ $payment_method ] ) ) {
 			return;
 		}
@@ -124,7 +124,7 @@ class WCDP_Fee_Recovery {
 					}
 
 					esc_html_e( 'Enter the fixed transaction costs in the left field and the percentage transaction costs in the right field.', 'wc-donation-platform' );
-					$fees = json_decode( get_option( 'wcdp_fee_recovery_values', '{}' ), true );
+					$fees = $this->get_fee_values();
 					?>
 					<table>
 						<?php
@@ -157,6 +157,30 @@ class WCDP_Fee_Recovery {
 			</td>
 		</tr>
 		<?php
+	}
+
+	/**
+	 * Return the configured per-gateway fee values.
+	 *
+	 * The plugin stores a JSON string, but imported/CLI-written options may be
+	 * arrays. Normalise both forms to an array.
+	 *
+	 * @return array
+	 */
+	private function get_fee_values(): array {
+		$raw_values = get_option( 'wcdp_fee_recovery_values', '{}' );
+
+		if ( is_array( $raw_values ) ) {
+			return $raw_values;
+		}
+
+		if ( ! is_string( $raw_values ) || '' === $raw_values ) {
+			return array();
+		}
+
+		$values = json_decode( $raw_values, true );
+
+		return is_array( $values ) ? $values : array();
 	}
 
 	/**

@@ -79,3 +79,50 @@ jobs:
       - name: Run unit tests
         working-directory: tests
         run: composer test
+
+  e2e:
+    name: Playwright e2e (Docker WordPress + WooCommerce)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Type-check e2e suite
+        run: pnpm exec tsc -p e2e/tsconfig.json --noEmit
+
+      - name: Run Playwright tests
+        run: pnpm test:e2e
+        env:
+          CI: true
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            e2e/.artifacts
+            e2e/test-results
+          retention-days: 7
+
+      - name: Stop Docker stack
+        if: always()
+        run: docker compose -f e2e/docker-compose.yml down -v || true

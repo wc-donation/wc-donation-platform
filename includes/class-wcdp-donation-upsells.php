@@ -505,7 +505,19 @@ class WCDP_Donation_Upsells {
 	 * @return array
 	 */
 	private function get_saved_settings(): array {
-		$saved_settings = json_decode( get_option( self::OPTION_VALUES, '{}' ), true );
+		$raw_settings = get_option( self::OPTION_VALUES, '{}' );
+
+		// Options can be written as arrays by WP-CLI/import tools, while the
+		// plugin stores JSON strings. Support both without a type error.
+		if ( is_array( $raw_settings ) ) {
+			return $raw_settings;
+		}
+
+		if ( ! is_string( $raw_settings ) || '' === $raw_settings ) {
+			return array();
+		}
+
+		$saved_settings = json_decode( $raw_settings, true );
 
 		return is_array( $saved_settings ) ? $saved_settings : array();
 	}

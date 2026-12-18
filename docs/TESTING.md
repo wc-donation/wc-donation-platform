@@ -130,3 +130,23 @@ executes PHPUnit:
       - working-directory: tests
         run: composer test
 ```
+
+## End-to-end tests
+
+Browser-level tests live in `e2e/` and run the real plugin in WordPress +
+WooCommerce via Docker and Playwright. They cover settings screens, product
+creation and `_donable`, form styles/designs, amount layouts, fee recovery,
+upsells, checkout, progress bars, leaderboards, and compatibility mode.
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+pnpm e2e:setup      # start WordPress + WooCommerce and seed fixtures
+pnpm test:e2e       # run the whole suite
+pnpm test:e2e:ui    # interactive UI mode
+pnpm e2e:reset      # wipe volumes and re-seed
+```
+
+See [`e2e/README.md`](../e2e/README.md) for environment variables, fixtures,
+debugging, and CI details. The GitHub Actions workflow runs this suite in the
+`e2e` job.

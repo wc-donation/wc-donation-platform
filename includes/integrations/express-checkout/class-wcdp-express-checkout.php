@@ -179,9 +179,19 @@ class WCDP_Express_Checkout {
 	 * @return array|mixed
 	 */
 	public function payment_plugins_hide_express_stripe( $gateways, $product ) {
-		if ( WCDP_Form::is_donable( $product->id ) ) {
+		if ( ! $product instanceof WC_Product ) {
+			return $gateways;
+		}
+
+		if ( WCDP_Form::is_donable( $product->get_id() ) ) {
 			return array();
 		}
+
+		$parent_id = $product->get_parent_id();
+		if ( $parent_id && WCDP_Form::is_donable( $parent_id ) ) {
+			return array();
+		}
+
 		return $gateways;
 	}
 }
