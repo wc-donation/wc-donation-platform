@@ -35,7 +35,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 	<?php
 	/** @var TYPE_NAME $checkout */
-	do_action( 'woocommerce_before_checkout_form', $checkout );
+	WCDP_Form::do_action_neutralized( 'woocommerce_before_checkout_form', $checkout );
 	?>
 	<form name="checkout" method="post" class="checkout woocommerce-checkout"
 		action="<?php echo esc_url( wc_get_checkout_url() ); ?>" enctype="multipart/form-data">

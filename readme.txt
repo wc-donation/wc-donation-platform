@@ -4,7 +4,7 @@ Tags: donation, fundraising, charity, woocommerce donation, recurring donation
 Donate link: https://www.wc-donation.com/documentation/support/contact/
 Requires at least: 5.8
 Tested up to: 7.2
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -167,6 +167,11 @@ If you want to disable the wording changes applied by Donation Platform for WooC
 
 == Changelog ==
 Active development of Donation Platform for WooCommerce: Fundraising & Donation Management is handled [on GitHub](https://github.com/wc-donation/wc-donation-platform/).
+
+= 1.5.3 2026-12-21 =
+This release contains a security fix.
+
+fix: prevent unauthenticated visitors from executing arbitrary shortcodes through the donation form block. The block now uses a dedicated render callback that neutralizes shortcode brackets in the block output, and WooCommerce notices and the checkout login form are no longer printed inside content that is passed through do_shortcode()
 
 = 1.5.2 2026-12-16 =
 This release contains a security fix. Thanks to Kanokwut Thanadkarn for the responsible disclosure.

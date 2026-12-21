@@ -7,10 +7,49 @@
 
 abstract class WCDP_TestCase extends \PHPUnit\Framework\TestCase
 {
+	/**
+	 * PHP raises these levels for bugs the plugin must never trigger. Converting
+	 * them to exceptions makes every unit test fail on a PHP warning/notice or
+	 * a WordPress deprecation instead of silently ignoring it.
+	 */
+	private const STRICT_ERROR_LEVELS = E_WARNING | E_NOTICE | E_USER_WARNING | E_USER_NOTICE | E_DEPRECATED | E_USER_DEPRECATED;
+
+	private $previous_error_handler = null;
+
 	protected function setUp(): void
 	{
 		parent::setUp();
 		wcdp_test_reset();
+
+		$this->previous_error_handler = set_error_handler(function ($errno, $errstr, $errfile, $errline) {
+			if (!(error_reporting() & $errno)) {
+				return false;
+			}
+			if ($errno & self::STRICT_ERROR_LEVELS) {
+				throw new \ErrorException($errstr, 0, $errno, $errfile, $errline);
+			}
+			return false;
+		});
+	}
+
+	protected function tearDown(): void
+	{
+		if (null !== $this->previous_error_handler) {
+			restore_error_handler();
+			$this->previous_error_handler = null;
+		}
+
+		$doing_it_wrong = $GLOBALS['wcdp_test_doing_it_wrong'] ?? array();
+		$deprecations   = $GLOBALS['wcdp_test_deprecations'] ?? array();
+
+		parent::tearDown();
+
+		if (!empty($doing_it_wrong)) {
+			$this->fail('Plugin triggered _doing_it_wrong(): ' . wp_json_encode($doing_it_wrong));
+		}
+		if (!empty($deprecations)) {
+			$this->fail('Plugin used a deprecated WordPress API: ' . wp_json_encode($deprecations));
+		}
 	}
 
 	/**

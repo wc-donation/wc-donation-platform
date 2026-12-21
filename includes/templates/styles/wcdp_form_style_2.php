@@ -31,7 +31,7 @@ if ( ! WC()->cart->is_empty() && $multiple_in_cart === 'no' ) {
 		WCDP_DIR . 'includes/templates/'
 	);
 	?>
-	<?php do_action( 'woocommerce_before_checkout_form', $checkout ); ?>
+	<?php WCDP_Form::do_action_neutralized( 'woocommerce_before_checkout_form', $checkout ); ?>
 	<form name="checkout" method="post" class="checkout woocommerce-checkout"
 		action="<?php echo esc_url( wc_get_checkout_url() ); ?>" enctype="multipart/form-data">
 		<svg class="wcdp-divider-arrow" width="90%" height="100%" viewBox="0 0 113 4" version="1.1"

@@ -28,6 +28,32 @@ if (!defined('OBJECT')) {
 	define('OBJECT', 'OBJECT');
 }
 
+if (!defined('ARRAY_A')) {
+	define('ARRAY_A', 'ARRAY_A');
+}
+
+if (!defined('WP_MEMORY_LIMIT')) {
+	define('WP_MEMORY_LIMIT', '256M');
+}
+
+if (!defined('WP_PLUGIN_DIR')) {
+	define('WP_PLUGIN_DIR', '/tmp/wp-content/plugins');
+}
+
+/**
+ * Thrown when plugin code terminates a request with wp_die()/wp_send_json().
+ */
+class WCDP_Test_Terminated_Request extends \RuntimeException
+{
+	public $payload;
+
+	public function __construct($payload = null)
+	{
+		$this->payload = $payload;
+		parent::__construct('Request terminated by WordPress');
+	}
+}
+
 /**
  * Reset every test-scoped global back to a clean state.
  */
@@ -50,10 +76,23 @@ function wcdp_test_reset(): void {
 	$GLOBALS['wcdp_test_is_singular']     = false;
 	$GLOBALS['wcdp_test_queried_object_id'] = 0;
 	$GLOBALS['wcdp_test_is_checkout']     = false;
+	$GLOBALS['wcdp_test_is_cart']         = false;
+	$GLOBALS['wcdp_test_orders']          = array();
 	$GLOBALS['wcdp_test_has_block']       = false;
 	$GLOBALS['wcdp_test_has_shortcode']   = false;
 	$GLOBALS['wcdp_test_rand']            = 0;
 	$GLOBALS['wcdp_test_unique_id']       = 0;
+	$GLOBALS['wcdp_test_doing_it_wrong']  = array();
+	$GLOBALS['wcdp_test_deprecations']    = array();
+	$GLOBALS['wcdp_test_json_responses']  = array();
+	$GLOBALS['wcdp_test_remote_posts']    = array();
+	$GLOBALS['wcdp_test_privacy_policy']  = array();
+	$GLOBALS['wcdp_test_admin_fields']    = null;
+	$GLOBALS['wcdp_test_updated_options'] = null;
+	$GLOBALS['wcdp_test_user_meta']       = array();
+	$GLOBALS['wcdp_test_current_user']    = null;
+	$GLOBALS['wcdp_test_registered_activation_hooks'] = array();
+	$GLOBALS['shortcode_tags']            = array();
 	$GLOBALS['post']                      = null;
 
 	$_GET    = array();
@@ -61,7 +100,8 @@ function wcdp_test_reset(): void {
 	$_REQUEST = array();
 	$_COOKIE = array();
 
-	$GLOBALS['wcdp_test_wc'] = new WCDP_Test_WC();
+	$GLOBALS['wcdp_test_wc']  = new WCDP_Test_WC();
+	$GLOBALS['wpdb']          = new WCDP_Test_WPDB();
 
 	if (class_exists('WCDP_Settings_Navigation', false)) {
 		WCDP_Settings_Navigation::reset();
@@ -73,6 +113,10 @@ function wcdp_test_reset(): void {
 
 	if (class_exists('WC_Admin_Notices', false)) {
 		WC_Admin_Notices::$notices = array();
+	}
+
+	if (class_exists('WCDP_Test_Shortcode_Helpers', false)) {
+		WCDP_Test_Shortcode_Helpers::reset();
 	}
 }
 
@@ -221,6 +265,89 @@ if (!function_exists('did_action')) {
 	}
 }
 
+/*
+ * WordPress "doing it wrong" and deprecation helpers. The plugin should never
+ * call these itself and core only calls them when a plugin misuses an API, so
+ * the test suite records them and WCDP_TestCase fails the test afterwards.
+ */
+
+if (!function_exists('_doing_it_wrong')) {
+	function _doing_it_wrong($function_name, $message, $version) {
+		$GLOBALS['wcdp_test_doing_it_wrong'][] = array(
+			'function' => (string) $function_name,
+			'message'  => (string) $message,
+			'version'  => (string) $version,
+		);
+	}
+}
+
+if (!function_exists('doing_it_wrong')) {
+	function doing_it_wrong($function_name, $message, $version) {
+		_doing_it_wrong($function_name, $message, $version);
+	}
+}
+
+if (!function_exists('wp_trigger_error')) {
+	function wp_trigger_error($function_name, $message, $error_level = E_USER_NOTICE) {
+		_doing_it_wrong($function_name, $message, '');
+	}
+}
+
+if (!function_exists('_deprecated_function')) {
+	function _deprecated_function($function_name, $version, $replacement = '') {
+		$GLOBALS['wcdp_test_deprecations'][] = array(
+			'type'      => 'function',
+			'name'      => (string) $function_name,
+			'version'   => (string) $version,
+			'replacement' => (string) $replacement,
+		);
+	}
+}
+
+if (!function_exists('_deprecated_argument')) {
+	function _deprecated_argument($function_name, $version, $message = '') {
+		$GLOBALS['wcdp_test_deprecations'][] = array(
+			'type'    => 'argument',
+			'name'    => (string) $function_name,
+			'version' => (string) $version,
+			'message' => (string) $message,
+		);
+	}
+}
+
+if (!function_exists('_deprecated_hook')) {
+	function _deprecated_hook($hook, $version, $replacement = '', $message = '') {
+		$GLOBALS['wcdp_test_deprecations'][] = array(
+			'type'    => 'hook',
+			'name'    => (string) $hook,
+			'version' => (string) $version,
+			'message' => (string) $message,
+		);
+	}
+}
+
+if (!function_exists('_deprecated_file')) {
+	function _deprecated_file($file, $version, $replacement = '', $message = '') {
+		$GLOBALS['wcdp_test_deprecations'][] = array(
+			'type'    => 'file',
+			'name'    => (string) $file,
+			'version' => (string) $version,
+			'message' => (string) $message,
+		);
+	}
+}
+
+if (!function_exists('_deprecated_constructor')) {
+	function _deprecated_constructor($class_name, $version, $parent_class = '') {
+		$GLOBALS['wcdp_test_deprecations'][] = array(
+			'type'    => 'constructor',
+			'name'    => (string) $class_name,
+			'version' => (string) $version,
+			'message' => (string) $parent_class,
+		);
+	}
+}
+
 /* -------------------------------------------------------------------------
  * Options and metadata
  * ---------------------------------------------------------------------- */
@@ -254,6 +381,44 @@ if (!function_exists('delete_option')) {
 	function delete_option($option) {
 		unset($GLOBALS['wcdp_test_options'][$option]);
 		return true;
+	}
+}
+
+if (!function_exists('get_site_option')) {
+	function get_site_option($option, $default = false) {
+		return get_option($option, $default);
+	}
+}
+
+if (!function_exists('get_current_user_id')) {
+	function get_current_user_id() {
+		return 1;
+	}
+}
+
+if (!function_exists('get_user_meta')) {
+	function get_user_meta($user_id, $key = '', $single = false) {
+		$meta = $GLOBALS['wcdp_test_user_meta'][(int) $user_id] ?? array();
+		if ('' === $key) {
+			return $meta;
+		}
+		if (!array_key_exists($key, $meta)) {
+			return $single ? '' : array();
+		}
+		return $single ? $meta[$key] : array($meta[$key]);
+	}
+}
+
+if (!function_exists('update_user_meta')) {
+	function update_user_meta($user_id, $key, $value) {
+		$GLOBALS['wcdp_test_user_meta'][(int) $user_id][$key] = $value;
+		return true;
+	}
+}
+
+if (!function_exists('wp_get_current_user')) {
+	function wp_get_current_user() {
+		return $GLOBALS['wcdp_test_current_user'];
 	}
 }
 
@@ -360,6 +525,15 @@ if (!function_exists('sanitize_html_class')) {
 if (!function_exists('sanitize_email')) {
 	function sanitize_email($email) {
 		return (string) filter_var((string) $email, FILTER_SANITIZE_EMAIL);
+	}
+}
+
+if (!function_exists('sanitize_title')) {
+	function sanitize_title($title, $fallback_title = '', $context = 'save') {
+		$title = strtolower(trim(strip_tags((string) $title)));
+		$title = preg_replace('/[^a-z0-9]+/', '-', $title);
+		$title = trim((string) $title, '-');
+		return '' === $title ? (string) $fallback_title : $title;
 	}
 }
 
@@ -501,6 +675,107 @@ if (!function_exists('shortcode_atts')) {
 	}
 }
 
+if (!function_exists('get_shortcode_regex')) {
+	/**
+	 * Mirrors WordPress' get_shortcode_regex() so shortcode handling in the
+	 * plugin can be exercised without a WordPress installation.
+	 */
+	function get_shortcode_regex($tagnames = null) {
+		global $shortcode_tags;
+		if (empty($tagnames)) {
+			$tagnames = array_keys($shortcode_tags);
+		}
+		$tagregexp = implode('|', array_map('preg_quote', $tagnames));
+		if ('' === $tagregexp) {
+			return '';
+		}
+		return '\\[' . '(\\[?)' . "($tagregexp)" . '(?![\\w-])'
+			. '(' . '[^\\]\\/]*' . '(?:' . '\\/(?!\\])' . '[^\\]\\/]*' . ')*?' . ')'
+			. '(?:' . '(\\/)' . '\\]'
+			. '|' . '\\]' . '(?:'
+			. '(' . '[^\\[]*+' . '(?:' . '\\[(?!\\/\\2\\])' . '[^\\[]*+' . ')*+' . ')'
+			. '\\[\\/\\2\\]' . ')?' . ')'
+			. '(\\]?)';
+	}
+}
+
+if (!function_exists('do_shortcode')) {
+	/**
+	 * Minimal do_shortcode() replacement that executes registered shortcode
+	 * callbacks the way WordPress does (without attribute quoting rules).
+	 */
+	function do_shortcode($content, $ignore_html = false) {
+		global $shortcode_tags;
+		if (false === strpos($content, '[') || empty($shortcode_tags) || !is_array($shortcode_tags)) {
+			return $content;
+		}
+		preg_match_all('@\[([^<>&/\[\]\x00-\x20=]++)@', $content, $matches);
+		$tagnames = array_intersect(array_keys($shortcode_tags), $matches[1]);
+		if (empty($tagnames)) {
+			return $content;
+		}
+		$pattern = get_shortcode_regex($tagnames);
+		$result = preg_replace_callback('/' . $pattern . '/', static function ($m) {
+			return WCDP_Test_Shortcode_Helpers::do_shortcode_tag($m);
+		}, $content);
+		return null === $result ? $content : $result;
+	}
+}
+
+if (!function_exists('shortcode_parse_atts')) {
+	function shortcode_parse_atts($text) {
+		$atts   = array();
+		$pattern = '/([\w-]+)\s*=\s*"([^"]*)"(?:\s|$)|([\w-]+)\s*=\s*\'([^\']*)\'(?:\s|$)|([\w-]+)\s*=\s*([^\s\'"]+)(?:\s|$)|"([^"]*)"(?:\s|$)|(\S+)(?:\s|$)/';
+		if (preg_match_all($pattern, preg_replace('/[\x{00a0}\x{200b}]+/u', ' ', $text), $match, PREG_SET_ORDER)) {
+			foreach ($match as $m) {
+				if (!empty($m[1])) {
+					$atts[strtolower($m[1])] = stripcslashes($m[2]);
+				} elseif (!empty($m[3])) {
+					$atts[strtolower($m[3])] = stripcslashes($m[4]);
+				} elseif (!empty($m[5])) {
+					$atts[strtolower($m[5])] = stripcslashes($m[6]);
+				} elseif (isset($m[7]) && $m[7] !== '') {
+					$atts[] = stripcslashes($m[7]);
+				} elseif (isset($m[8])) {
+					$atts[] = stripcslashes($m[8]);
+				}
+			}
+		} else {
+			$atts = ltrim($text);
+		}
+		return $atts;
+	}
+}
+
+if (!class_exists('WCDP_Test_Shortcode_Helpers')) {
+	class WCDP_Test_Shortcode_Helpers
+	{
+		public static $executed = array();
+
+		public static function do_shortcode_tag($m)
+		{
+			global $shortcode_tags;
+			if ('[' === $m[1] && ']' === $m[6]) {
+				return substr($m[0], 1, -1);
+			}
+			$tag = $m[2];
+			if (isset($shortcode_tags[$tag]) && is_callable($shortcode_tags[$tag])) {
+				$atts    = shortcode_parse_atts($m[3]);
+				$content = isset($m[5]) ? $m[5] : null;
+				self::$executed[] = array('tag' => $tag, 'atts' => $atts, 'content' => $content);
+				return (string) call_user_func($shortcode_tags[$tag], $atts, $content, $tag);
+			}
+			return $m[0];
+		}
+
+		public static function reset()
+		{
+			self::$executed = array();
+		}
+	}
+}
+
+
 if (!function_exists('absint')) {
 	function absint($maybeint) {
 		return abs((int) $maybeint);
@@ -608,6 +883,18 @@ if (!function_exists('get_queried_object_id')) {
 if (!function_exists('is_checkout')) {
 	function is_checkout() {
 		return (bool) $GLOBALS['wcdp_test_is_checkout'];
+	}
+}
+
+if (!function_exists('is_cart')) {
+	function is_cart() {
+		return (bool) ($GLOBALS['wcdp_test_is_cart'] ?? false);
+	}
+}
+
+if (!function_exists('get_the_ID')) {
+	function get_the_ID() {
+		return (int) $GLOBALS['wcdp_test_queried_object_id'];
 	}
 }
 
@@ -752,7 +1039,78 @@ if (!function_exists('locate_template')) {
 
 if (!function_exists('get_bloginfo')) {
 	function get_bloginfo($show = '') {
-		return '6.4';
+		switch ($show) {
+			case 'name':
+				return 'WCDP Test Site';
+			case 'version':
+				return '7.2';
+			case 'charset':
+				return 'UTF-8';
+			default:
+				return '';
+		}
+	}
+}
+
+if (!function_exists('get_locale')) {
+	function get_locale() {
+		return 'en_US';
+	}
+}
+
+if (!function_exists('get_stylesheet')) {
+	function get_stylesheet() {
+		return 'twentytwentyfive';
+	}
+}
+
+if (!function_exists('wp_nonce_url')) {
+	function wp_nonce_url($actionurl, $action = -1, $name = '_wpnonce') {
+		return add_query_arg($name, wp_create_nonce($action), $actionurl);
+	}
+}
+
+if (!function_exists('size_format')) {
+	function size_format($bytes, $decimals = 0) {
+		return number_format((float) $bytes, (int) $decimals) . ' B';
+	}
+}
+
+if (!function_exists('wp_max_upload_size')) {
+	function wp_max_upload_size() {
+		return 64 * 1024 * 1024;
+	}
+}
+
+if (!function_exists('wp_remote_post')) {
+	function wp_remote_post($url, $args = array()) {
+		$GLOBALS['wcdp_test_remote_posts'][] = array('url' => $url, 'args' => $args);
+		return array('response' => array('code' => 200));
+	}
+}
+
+if (!function_exists('wp_add_privacy_policy_content')) {
+	function wp_add_privacy_policy_content($plugin_name, $policy_text) {
+		$GLOBALS['wcdp_test_privacy_policy'][] = array(
+			'plugin' => $plugin_name,
+			'text'   => $policy_text,
+		);
+	}
+}
+
+if (!function_exists('get_plugins')) {
+	function get_plugins() {
+		return array(
+			'woocommerce/woocommerce.php' => array('Version' => '11.4.1'),
+			'wc-donation-platform/wc-donation-platform.php' => array('Version' => '1.5.2'),
+			'akismet/akismet.php' => array('Version' => '5.0'),
+		);
+	}
+}
+
+if (!function_exists('wp_get_user_contact_methods')) {
+	function wp_get_user_contact_methods($user = null) {
+		return array();
 	}
 }
 
@@ -827,13 +1185,28 @@ if (!function_exists('wc_get_template')) {
 	function wc_get_template(...$args) {}
 }
 if (!function_exists('wp_send_json')) {
-	function wp_send_json(...$args) {}
+	function wp_send_json($response = null, $status_code = null, $flags = 0) {
+		$GLOBALS['wcdp_test_json_responses'][] = array('type' => 'json', 'payload' => $response);
+		throw new WCDP_Test_Terminated_Request($response);
+	}
 }
 if (!function_exists('wp_send_json_error')) {
-	function wp_send_json_error(...$args) {}
+	function wp_send_json_error($value = null, $status_code = null, $flags = 0) {
+		$GLOBALS['wcdp_test_json_responses'][] = array('type' => 'error', 'payload' => $value);
+		throw new WCDP_Test_Terminated_Request($value);
+	}
 }
 if (!function_exists('wp_send_json_success')) {
-	function wp_send_json_success(...$args) {}
+	function wp_send_json_success($value = null, $status_code = null, $flags = 0) {
+		$GLOBALS['wcdp_test_json_responses'][] = array('type' => 'success', 'payload' => $value);
+		throw new WCDP_Test_Terminated_Request($value);
+	}
+}
+if (!function_exists('wp_die')) {
+	function wp_die($message = '', $title = '', $args = array()) {
+		$GLOBALS['wcdp_test_json_responses'][] = array('type' => 'die', 'payload' => $message);
+		throw new WCDP_Test_Terminated_Request($message);
+	}
 }
 if (!function_exists('plugin_dir_url')) {
 	function plugin_dir_url($file) {
@@ -901,6 +1274,32 @@ if (!function_exists('wc_get_product')) {
 	}
 }
 
+if (!function_exists('wc_get_products')) {
+	function wc_get_products($args = array()) {
+		$products = array_values($GLOBALS['wcdp_test_products']);
+		if (isset($args['limit']) && (int) $args['limit'] > 0) {
+			$products = array_slice($products, 0, (int) $args['limit']);
+		}
+		return $products;
+	}
+}
+
+if (!function_exists('wc_get_order')) {
+	function wc_get_order($order_id = 0) {
+		return $GLOBALS['wcdp_test_orders'][(int) $order_id] ?? false;
+	}
+}
+
+if (!function_exists('wc_implode_html_attributes')) {
+	function wc_implode_html_attributes($attributes) {
+		$parts = array();
+		foreach ((array) $attributes as $key => $value) {
+			$parts[] = $key . '="' . esc_attr($value) . '"';
+		}
+		return implode(' ', $parts);
+	}
+}
+
 if (!function_exists('wc_get_account_endpoint_url')) {
 	function wc_get_account_endpoint_url($endpoint) {
 		return 'https://example.test/my-account/' . $endpoint . '/';
@@ -913,13 +1312,42 @@ if (!function_exists('wc_clean')) {
 	}
 }
 
+if (!function_exists('woocommerce_admin_fields')) {
+	function woocommerce_admin_fields($options) {
+		$GLOBALS['wcdp_test_admin_fields'] = $options;
+	}
+}
+
+if (!function_exists('woocommerce_update_options')) {
+	function woocommerce_update_options($options) {
+		$GLOBALS['wcdp_test_updated_options'] = $options;
+	}
+}
+
+if (!function_exists('register_activation_hook')) {
+	function register_activation_hook($file, $callback) {
+		$GLOBALS['wcdp_test_registered_activation_hooks'][] = array('file' => $file, 'callback' => $callback);
+	}
+}
+
+/*
+ * Mirrors the global helper defined in wc-donation-platform.php. The main
+ * plugin file cannot be loaded in every unit-test process because it also
+ * registers bootstrap hooks, so the helper is provided here.
+ */
+if (!function_exists('wcdp_clear_cache')) {
+	function wcdp_clear_cache() {
+		WCDP_General_Settings::clear_cached_data();
+	}
+}
+
 if (!function_exists('WC')) {
 	function WC() {
 		return $GLOBALS['wcdp_test_wc'];
 	}
 }
 
-if (!class_exists('WC_Product')) {
+	if (!class_exists('WC_Product')) {
 	class WC_Product {
 		public $id = 0;
 		public $price = '';
@@ -929,9 +1357,15 @@ if (!class_exists('WC_Product')) {
 		public $purchasable = true;
 		public $in_stock = true;
 		public $parent_id = 0;
+		public $virtual = false;
+		public $permalink = 'https://example.test/?p=0';
+		public $add_to_cart_text = 'Add to cart';
 
 		public function get_price() {
 			return $this->price;
+		}
+		public function set_price($price) {
+			$this->price = $price;
 		}
 		public function is_type($type) {
 			return $this->type === $type;
@@ -954,6 +1388,15 @@ if (!class_exists('WC_Product')) {
 		public function is_in_stock() {
 			return (bool) $this->in_stock;
 		}
+		public function is_virtual() {
+			return (bool) $this->virtual;
+		}
+		public function get_permalink() {
+			return $this->permalink;
+		}
+		public function add_to_cart_text() {
+			return $this->add_to_cart_text;
+		}
 		public function get_variation_default_attribute($attribute) {
 			return '';
 		}
@@ -963,16 +1406,39 @@ if (!class_exists('WC_Product')) {
 if (!class_exists('WC_Order')) {
 	class WC_Order {
 		public $items = array();
+		public $id = 0;
+		public $meta = array();
 		public function get_items() {
 			return $this->items;
+		}
+		public function get_id() {
+			return (int) $this->id;
+		}
+		public function get_meta($key = '', $single = true) {
+			if ('' === $key) {
+				return $this->meta;
+			}
+			if (!array_key_exists($key, $this->meta)) {
+				return $single ? '' : array();
+			}
+			return $single ? $this->meta[$key] : array($this->meta[$key]);
+		}
+		public function update_meta_data($key, $value) {
+			$this->meta[$key] = $value;
+		}
+		public function add_meta_data($key, $value, $unique = false) {
+			$this->meta[$key] = $value;
 		}
 	}
 }
 
 if (!class_exists('WC_Order_Item_Product')) {
-	class WC_Order_Item_Product {
+	class WC_Order_Item_Product implements \ArrayAccess {
 		private $product_id;
 		private $variation_id;
+		private $meta = array();
+		private $total = '';
+		private $subtotal = '';
 		public function __construct($product_id = 0, $variation_id = 0) {
 			$this->product_id   = (int) $product_id;
 			$this->variation_id = (int) $variation_id;
@@ -983,6 +1449,34 @@ if (!class_exists('WC_Order_Item_Product')) {
 		public function get_variation_id() {
 			return $this->variation_id;
 		}
+		public function get_meta($key = '', $single = true) {
+			if (!array_key_exists($key, $this->meta)) {
+				return $single ? '' : array();
+			}
+			return $single ? $this->meta[$key] : array($this->meta[$key]);
+		}
+		public function add_meta_data($key, $value, $unique = false) {
+			$this->meta[$key] = $value;
+		}
+		public function get_total() {
+			return $this->total;
+		}
+		public function set_total($total) {
+			$this->total = $total;
+		}
+		public function set_subtotal($subtotal) {
+			$this->subtotal = $subtotal;
+		}
+		public function set_subtotal_tax($tax) {}
+		public function set_total_tax($tax) {}
+		public function offsetExists($offset): bool {
+			return 'product_id' === $offset;
+		}
+		public function offsetGet($offset): mixed {
+			return 'product_id' === $offset ? $this->product_id : null;
+		}
+		public function offsetSet($offset, $value): void {}
+		public function offsetUnset($offset): void {}
 	}
 }
 
@@ -1027,9 +1521,10 @@ if (!class_exists('WC_Admin_Notices')) {
 	}
 }
 
-if (!class_exists('WCDP_Test_Cart')) {
+	if (!class_exists('WCDP_Test_Cart')) {
 	class WCDP_Test_Cart {
 		public $contents = array();
+		public $added = array();
 		public function get_cart_contents() {
 			return $this->contents;
 		}
@@ -1041,7 +1536,37 @@ if (!class_exists('WCDP_Test_Cart')) {
 			$this->contents = array();
 		}
 		public function add_to_cart(...$args) {
+			$this->added[] = $args;
 			return true;
+		}
+	}
+}
+
+	if (!class_exists('WCDP_Test_Payment_Gateway')) {
+	class WCDP_Test_Payment_Gateway {
+		public $id;
+		public $title;
+		public function __construct($id, $title = '') {
+			$this->id    = $id;
+			$this->title = $title ?: $id;
+		}
+	}
+}
+
+if (!class_exists('WCDP_Test_Payment_Gateways')) {
+	class WCDP_Test_Payment_Gateways {
+		public $gateways = array();
+		public function get_available_payment_gateways() {
+			return $this->gateways;
+		}
+	}
+}
+
+if (!class_exists('WCDP_Test_WPDB')) {
+	class WCDP_Test_WPDB {
+		public $prefix = 'wp_';
+		public function db_version() {
+			return '11.4.1';
 		}
 	}
 }
@@ -1053,9 +1578,15 @@ if (!class_exists('WCDP_Test_Cart')) {
 		public $customer = null;
 		public $session = null;
 		public $countries;
+		public $payment_gateways;
 		public function __construct() {
 			$this->cart      = new WCDP_Test_Cart();
 			$this->countries = new WCDP_Test_Countries();
+			$this->payment_gateways = new WCDP_Test_Payment_Gateways();
+			$this->payment_gateways->gateways = array(
+				'cod'    => new WCDP_Test_Payment_Gateway('cod', 'Cash on delivery'),
+				'stripe' => new WCDP_Test_Payment_Gateway('stripe', 'Stripe'),
+			);
 		}
 		public function checkout() {
 			return $this->checkout;

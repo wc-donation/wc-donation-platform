@@ -161,6 +161,82 @@ export function resetWcdpOptions(): void {
 	] );
 }
 
+/**
+ * PHP/WordPress notices that must never appear while exercising the plugin.
+ * `_doing_it_wrong()` is logged by WordPress as a PHP notice ("Function ...
+ * was called incorrectly"), so the notice pattern covers it as well.
+ */
+const PHP_ERROR_PATTERN =
+	/PHP (?:Fatal error|Parse error|Warning|Notice|Deprecated)|_doing_it_wrong|doing_it_wrong|Deprecated:/i;
+
+function debugLogPath(): string {
+	return `${ getConfig().wpPath }/wp-content/debug.log`;
+}
+
+function execInWordPress( args: string[] ): string {
+	const config = getConfig();
+	return execFileSync(
+		'docker',
+		[
+			'compose',
+			'-f',
+			config.composeFile,
+			'exec',
+			'-T',
+			'wordpress',
+			...args,
+		],
+		{
+			encoding: 'utf8',
+			maxBuffer: 20 * 1024 * 1024,
+		}
+	);
+}
+
+/**
+ * Empty WordPress' debug.log so the next assertion only sees entries produced
+ * by the current test.
+ */
+export function resetDebugLog(): void {
+	execInWordPress( [ 'sh', '-c', `: > '${ debugLogPath() }'` ] );
+}
+
+/**
+ * Return the current contents of WordPress' debug.log.
+ */
+export function readDebugLog(): string {
+	return execInWordPress( [
+		'sh',
+		'-c',
+		`if [ -f '${ debugLogPath() }' ]; then cat '${ debugLogPath() }'; fi`,
+	] );
+}
+
+/**
+ * Extract PHP warnings/notices/deprecations and _doing_it_wrong() calls.
+ * @param log
+ */
+export function findPhpErrors( log: string ): string[] {
+	return log
+		.split( '\n' )
+		.map( ( line ) => line.trim() )
+		.filter(
+			( line ) => line !== '' && PHP_ERROR_PATTERN.test( line )
+		);
+}
+
+/**
+ * Fail the current test if WordPress logged a PHP warning, notice, deprecation
+ * or a doing_it_wrong() call.
+ */
+export function assertNoPhpErrors( log: string ): void {
+	const errors = findPhpErrors( log );
+	expect(
+		errors,
+		`WordPress debug.log contains PHP errors:\n${ errors.join( '\n' ) }`
+	).toEqual( [] );
+}
+
 export function clearWcdpCache(): void {
 	wpEval( 'WCDP_General_Settings::clear_cached_data();' );
 }
@@ -233,7 +309,14 @@ export const test = base.extend< { fixtures: Fixtures } >( {
 } );
 
 test.beforeEach( async () => {
+	// Start every test with a clean debug.log so deprecations and
+	// _doing_it_wrong() calls raised by this test are isolated.
+	resetDebugLog();
 	resetWcdpOptions();
+} );
+
+test.afterEach( async () => {
+	assertNoPhpErrors( readDebugLog() );
 } );
 
 export const adminTest = test.extend( {} );

@@ -53,6 +53,87 @@ class WCDP_Form
 	}
 
 	/**
+	 * Render callback for the Donation Form block
+	 *
+	 * WordPress renders dynamic blocks in do_blocks() on the_content at
+	 * priority 9, before do_shortcode() runs at priority 11. Every
+	 * shortcode-looking string in the HTML returned by a block render
+	 * callback is therefore executed, including shortcodes in
+	 * visitor-submitted text echoed back in WooCommerce notices. This
+	 * dedicated callback neutralizes shortcodes in the block output before
+	 * it is returned to WordPress.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string
+	 */
+	public static function render_block($attributes = array()): string
+	{
+		return self::neutralize_shortcodes(self::wcdp_donation_form_shortcode($attributes));
+	}
+
+	/**
+	 * Neutralize registered shortcodes in a string
+	 *
+	 * Replaces the square brackets of every registered shortcode pattern in
+	 * the given string with their HTML entities (&#91; and &#93;), so that
+	 * WordPress prints the text as-is when the string is passed through
+	 * do_shortcode() instead of executing the shortcodes.
+	 *
+	 * @param mixed $html String to neutralize.
+	 * @return mixed
+	 */
+	public static function neutralize_shortcodes($html)
+	{
+		global $shortcode_tags;
+
+		if (!is_string($html) || '' === $html || false === strpos($html, '[')) {
+			return $html;
+		}
+
+		if (empty($shortcode_tags) || !is_array($shortcode_tags)) {
+			return $html;
+		}
+
+		// Find all registered tag names in $html, mirroring do_shortcode().
+		preg_match_all('@\[([^<>&/\[\]\x00-\x20=]++)@', $html, $matches);
+		$tagnames = array_intersect(array_keys($shortcode_tags), $matches[1]);
+		if (empty($tagnames)) {
+			return $html;
+		}
+
+		$result = preg_replace_callback(
+			'/' . get_shortcode_regex($tagnames) . '/',
+			static function ($m) {
+				return str_replace(array('[', ']'), array('&#91;', '&#93;'), $m[0]);
+			},
+			$html
+		);
+
+		return null === $result ? $html : $result;
+	}
+
+	/**
+	 * Run a WordPress action and print its output with shortcodes neutralized
+	 *
+	 * WooCommerce hooks its notices output and the checkout login form to
+	 * woocommerce_before_checkout_form. Their output can contain
+	 * visitor-submitted text (e.g. the username of a failed login attempt
+	 * echoed back in the error notice), so shortcode brackets are neutralized
+	 * before the output is printed inside the donation form markup.
+	 *
+	 * @param string $tag Action name.
+	 * @param mixed  ...$args Arguments passed to the action.
+	 * @return void
+	 */
+	public static function do_action_neutralized(string $tag, ...$args): void
+	{
+		ob_start();
+		do_action($tag, ...$args);
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- shortcode brackets were neutralized above
+		echo self::neutralize_shortcodes(ob_get_clean());
+	}
+
+	/**
 	 * Return html of Donation Form
 	 *
 	 * @param $value array form attributes
@@ -580,13 +661,18 @@ class WCDP_Form
 
 	/**
 	 * Registers the block using the metadata loaded from the `block.json` file.
+	 *
+	 * The block uses a dedicated render callback (WCDP_Form::render_block)
+	 * that neutralizes shortcodes in the block output, because WordPress
+	 * passes the HTML returned by block render callbacks through
+	 * do_shortcode() after do_blocks() has run.
 	 */
 	public function wcdp_block_init()
 	{
 		register_block_type_from_metadata(
 			WCDP_DIR,
 			array(
-				'render_callback' => 'WCDP_Form::wcdp_donation_form_shortcode',
+				'render_callback' => 'WCDP_Form::render_block',
 				'attributes' => array(
 					'id' => array(
 						'type' => 'number',

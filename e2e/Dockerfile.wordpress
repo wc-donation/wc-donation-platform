@@ -1,4 +1,4 @@
-FROM wordpress:6.8.2-php8.3-apache
+FROM wordpress:7.2-php8.3-apache
 
 RUN set -eux; \
 	apt-get update; \

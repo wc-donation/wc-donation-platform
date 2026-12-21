@@ -46,8 +46,8 @@ wp option update home "${BASE_URL}" >/dev/null
 wp option update siteurl "${BASE_URL}" >/dev/null
 
 if ! wp plugin is-installed woocommerce >/dev/null 2>&1; then
-	echo "Installing WooCommerce 9.9.5 ..."
-	wp plugin install woocommerce --version=9.9.5 --activate
+	echo "Installing WooCommerce ${WOOCOMMERCE_VERSION:-11.4.1} ..."
+	wp plugin install woocommerce --version="${WOOCOMMERCE_VERSION:-11.4.1}" --activate
 else
 	echo "WooCommerce already installed."
 	wp plugin activate woocommerce >/dev/null 2>&1 || true
@@ -69,6 +69,10 @@ if [[ -z "${FIXTURE_JSON}" ]]; then
 	printf '%s\n' "${FIXTURE_OUTPUT}" >&2
 	exit 1
 fi
+
+# Start each test run with an empty log; the Playwright suite asserts that no
+# PHP warnings/notices/deprecations are written while it exercises the plugin.
+wp eval 'file_put_contents(WP_CONTENT_DIR . "/debug.log", "");' >/dev/null 2>&1 || true
 
 mkdir -p "${E2E_DIR}/.state"
 printf '%s\n' "${FIXTURE_JSON}" >"${E2E_DIR}/.state/fixtures.json"

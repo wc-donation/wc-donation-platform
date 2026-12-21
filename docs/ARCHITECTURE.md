@@ -83,6 +83,20 @@ to suppress the button.
 - Keep user-visible strings translatable with the `wc-donation-platform`
   domain.
 
+## Shortcode neutralization
+
+WordPress renders blocks in `do_blocks()` on `the_content` at priority 9 and
+runs `do_shortcode()` at priority 11, so HTML returned by a block render
+callback is scanned for shortcodes. The donation form block therefore uses
+the dedicated `WCDP_Form::render_block()` callback, which neutralizes
+registered shortcode brackets in the form output with
+`WCDP_Form::neutralize_shortcodes()`. Visitor-influenced action output that is
+printed inside the form markup (WooCommerce notices and the checkout login
+form on `woocommerce_before_checkout_form`) is neutralized the same way through
+`WCDP_Form::do_action_neutralized()` in the style templates. Never print
+WooCommerce notices or other visitor-controlled text inside block output
+without neutralizing shortcode brackets.
+
 ## Change guidance
 
 - Preserve product meta and shortcode compatibility.

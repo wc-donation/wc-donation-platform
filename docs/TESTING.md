@@ -62,6 +62,7 @@ tests/
     ├── ProgressAnalyticsWarningTest.php
     ├── ProgressTimeTest.php
     ├── SettingsNavigationTest.php
+    ├── ShortcodeNeutralizationTest.php
     ├── SubscriptionsTest.php
     └── SubscriptionsForWooCommerceTest.php
 ```
@@ -83,6 +84,7 @@ tests/
 | Product donation settings | `ProductSettingsTest.php` | Layout and amount selection, amount sorting, fundraising metadata, nonce and capability checks when saving donable state |
 | Subscriptions for WooCommerce | `SubscriptionsForWooCommerceTest.php` | Recurring-price validation, cart price, subscription template selection and theme override preservation |
 | Express checkout | `ExpressCheckoutTest.php` | Donation-only price overrides, parent variation donation products, and malformed amount rejection |
+| Shortcode neutralization | `ShortcodeNeutralizationTest.php` | Escaping of registered shortcode brackets in donation form output, unregistered tags and JSON attributes left untouched, neutralized `woocommerce_before_checkout_form` action output, block render callback delegation |
 | WooCommerce Subscriptions | `SubscriptionsTest.php` | One-time vs recurring donation detection, parent product handling, switching restrictions, and donor-facing labels |
 
 ## How the stubs work
