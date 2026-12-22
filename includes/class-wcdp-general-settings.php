@@ -210,12 +210,21 @@ class WCDP_General_Settings
 				'type' => 'checkbox',
 			),
 			array(
-				'title' => __('Enable compatibility mode', 'wc-donation-platform'),
-				'desc' => __('Disable wording changes to run donation platform and webshop simultaneously', 'wc-donation-platform'),
+				'title' => __('WooCommerce Labels', 'wc-donation-platform'),
 				'id' => 'wcdp_compatibility_mode',
 				'default' => 'no',
-				'type' => 'checkbox',
-				'desc_tip' => __('Some features of Donation Platform for WooCommerce will be disabled so that WooCommerce can be used as a donation platform and webshop at the same time.', 'wc-donation-platform'),
+				'type' => 'radio',
+				'options' => array(
+					'no' => __('Automatic contextual "Donation" or "Store" labels', 'wc-donation-platform'),
+					'yes' => __('Force WooCommerce defaults on Checkout, My Account and emails', 'wc-donation-platform'),
+				),
+				'desc' => '<strong>' . __('Automatic', 'wc-donation-platform') . '</strong><br>'
+					. __('Uses donation wording for donation-only carts and orders. Mixed carts and orders, with both donations and other products, use store wording. Some My Account pages and emails, such as the new account email, use donation wording for all customers.', 'wc-donation-platform')
+					. '<br><br><strong>' . __('Force WooCommerce', 'wc-donation-platform') . '</strong><br>'
+					. __('Keeps WooCommerce default wording on Checkout, My Account and emails, even for donation-only orders.', 'wc-donation-platform')
+					. '<br><br><strong>' . __('Always', 'wc-donation-platform') . '</strong><br>'
+					. __('With either option, donation forms use donation wording, whether they\'re on a donation product page or added with a shortcode or block. Checkout fields shown with a form follow the setting above. The thank-you and payment receipt pages for donation-only orders also use donation wording, but the thank-you page title and order table follow the setting. With the PDF Invoices & Packing Slips plugin, invoices for orders containing a donation are titled "Donation Receipt".', 'wc-donation-platform'),
+				'desc_at_end' => true,
 			),
 			array(
 				'type' => 'wcdp_clear_cache_button',
