@@ -53,7 +53,7 @@ Harness the power of WooCommerce for online fundraising, crowdfunding, and donor
 * 🔄 **Unlimited Integrations**: Seamlessly integrate with CRM, Marketing & Analytics tools for comprehensive insights.
 * 🆓 **Free & Open Source**: A no-fee solution for charities, ensuring every penny counts towards the cause.
 
-> **Note**: Donation Platform for WooCommerce modifies WooCommerce for donation purposes. While it doesn't change WooCommerce's core functionality, it alters user frontend text. To use WooCommerce donations in parallel with a regular store, enable compatibility mode or use a separate WordPress installation.
+> **Note**: Donation Platform for WooCommerce modifies WooCommerce for donation purposes. While it doesn't change WooCommerce's core functionality, it alters user frontend text. To use WooCommerce donations in parallel with a regular store, choose how labels behave with the **WooCommerce Labels** setting, or use a separate WordPress installation.
 
 === Links ===
 
@@ -163,7 +163,7 @@ WooCommerce PDF Invoices & Packing Slips is a free and open source WordPress plu
 
 = How can I run a normal shop in parallel with Donation Platform for WooCommerce? =
 
-If you want to disable the wording changes applied by Donation Platform for WooCommerce you can enable to compatibility mode in the plugin's settings.
+Go to WooCommerce > Settings > Donations and choose an option for **WooCommerce Labels**. The automatic option keeps store wording for carts and orders that contain other products, although some My Account pages and emails still use donation wording. To keep WooCommerce default wording on Checkout, My Account and emails, choose "Force WooCommerce defaults".
 
 == Changelog ==
 Active development of Donation Platform for WooCommerce: Fundraising & Donation Management is handled [on GitHub](https://github.com/wc-donation/wc-donation-platform/).
